@@ -28,10 +28,19 @@
 - [x] generateStaticParams por evento; metadata + OG por evento.
 - Datos: mock (`src/lib/events.ts` + `src/lib/data/mock-events.ts`). Conexión a DB pendiente (usuario difiere Supabase local).
 
+## FASE 4-5 — Reservas y entradas ✅ (sobre mock, migrar a DB en Fase 2/6)
+- [x] /eventos/[slug]/reservar: formulario RHF + Zod (nombre, apellidos, email, teléfono opcional, fecha nacimiento opcional, cantidad 1-6, comunidad opcional con consentimiento explícito independiente y campo "Otra comunidad" condicional).
+- [x] Server Action `createReservation`: validación, control de reservas abiertas, aforo, deduplicación por (evento, email), estados confirmada/pendiente_pago según precio, token aleatorio `base64url(24B)`.
+- [x] /reserva/confirmacion: mensajes por estado real, nº de reserva, confeti (solo confirmada, respeta reduced-motion), botón "¡Lía a tus amigos!" por WhatsApp, aviso de email no enviado.
+- [x] /entrada/[token]: entrada digital estilo festival (troquelada, noche/crema/dorado), QR (lib `qrcode` con token, sin datos personales), estado de entrada, no indexable.
+- [x] Store en memoria (`src/lib/reservations/store.ts`) — TEMPORAL: se pierde al reiniciar; sustituir por transacciones Postgres (aforo atómico con `UPDATE ... WHERE seats_taken + n <= capacity RETURNING`).
+- [x] Wrap en Suspense por cacheComponents; lint con 1 warning aceptable (zodResolver).
+
 ## Próximos pasos
-- FASE 4: reservas (formulario Zod + Server Action, aforo atómico, estados, confirmación) — puede hacerse sobre mock con los mismos interfaces y migrar a DB después.
+- FASE 6: administración (auth, roles, dashboard, CRUD eventos/reservas, exportaciones).
+- FASE 2/6: migrar store a Supabase (usuario decidirá cuándo; requiere Docker).
+- FASE 7: escáner QR.
 - Sustituir placeholders de instagram y tarjetas ficticias cuando haya fotos reales.
-- FASE 2 (Supabase local) diferida a petición del usuario hasta que decida (necesita Docker).
 - Verificación visual con Playwright (capturas escritorio/móvil) pendiente de instalar navegadores.
 
 ## Nota
