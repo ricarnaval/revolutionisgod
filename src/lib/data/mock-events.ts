@@ -32,6 +32,8 @@ export type MockEvent = {
   status: EventStatus;
   featured: boolean;
   image: string;
+  programa?: { hora: string; actividad: string }[];
+  faqs?: { pregunta: string; respuesta: string }[];
 };
 
 export const mockEvents: MockEvent[] = [
@@ -53,6 +55,36 @@ export const mockEvents: MockEvent[] = [
     status: "reservas_abiertas",
     featured: true,
     image: "/images/fiestadia26.png",
+    programa: [
+      { hora: "19:00", actividad: "Bienvenida y apertura de puertas" },
+      { hora: "19:30", actividad: "Conciertos y villancicos" },
+      { hora: "20:30", actividad: "Momento de oración y conferencia" },
+      { hora: "21:30", actividad: "Comida y bebida sin alcohol ilimitada" },
+      { hora: "22:30", actividad: "DJ y juegos en grupo" },
+      { hora: "23:30", actividad: "Sorteos solidarios y cierre" },
+    ],
+    faqs: [
+      {
+        pregunta: "¿Para qué se utiliza el importe de la entrada?",
+        respuesta:
+          "El 100% de lo recaudado se destina a niños que no tienen regalos en Reyes, en colaboración con Cruz Roja.",
+      },
+      {
+        pregunta: "¿Tengo que llevar algo?",
+        respuesta:
+          "Si puedes, trae juguetes que ya no uses y estén en buen estado para donarlos. No es obligatorio.",
+      },
+      {
+        pregunta: "¿Hay que llevar la entrada impresa?",
+        respuesta:
+          "No hace falta. Mostrando el código QR desde el móvil es suficiente, aunque también puedes imprimirla.",
+      },
+      {
+        pregunta: "¿La comida y la bebida están incluidas?",
+        respuesta:
+          "Sí, comida y bebida sin alcohol ilimitadas durante toda la fiesta.",
+      },
+    ],
   },
   {
     slug: "noche-de-luz",

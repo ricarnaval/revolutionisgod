@@ -60,10 +60,17 @@ export function EventCard({ event }: { event: MockEvent }) {
               {formatPrice(event.priceCents)}
             </span>
           </div>
-          <span className="font-outfit mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gold">
-            Ver evento
-            <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" />
-          </span>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <span className="font-outfit inline-flex items-center gap-2 text-sm font-semibold text-gold">
+              Ver evento
+              <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" />
+            </span>
+            {avail !== "agotado" && event.status === "reservas_abiertas" && (
+              <span className="font-outfit rounded-full border border-gold/60 px-4 py-1.5 text-sm font-semibold text-gold transition-colors group-hover:bg-gold group-hover:text-night">
+                Reservar entrada
+              </span>
+            )}
+          </div>
         </div>
       </Link>
     </article>
