@@ -1,25 +1,30 @@
 # PROGRESS.md — Revolution is GOD
 
-## FASE 1 — Inicialización y diseño ✅ (en curso)
+## FASE 1 — Inicialización y diseño ✅
 - [x] Proyecto Next.js 16 + TS + Tailwind 4 inicializado (create-next-app).
 - [x] Dependencias: motion, lucide-react, zod, react-hook-form.
-- [x] Tokens de identidad visual en globals.css.
-- [x] Tipografías: Permanent Marker / Outfit / Inter.
-- [ ] Logotipo provisional (sustituir por RG original cuando se reciba).
-- [ ] Header, Hero, Ticket countdown, Próximos eventos, Quiénes somos, Instagram, Footer.
-- [ ] Responsive móvil + reduced-motion.
-- [ ] Build OK.
+- [x] Tokens de identidad visual en globals.css (`night, navy, plum, violet, gold, cream`).
+- [x] Tipografías: Permanent Marker / Outfit / Inter (next/font).
+- [x] Logotipo provisional `public/branding/logo.svg` (sustituir por RG original).
+- [x] Landing: Header sticky + hamburguesa, Hero, Ticket countdown, Próximos eventos, Quiénes somos, Instagram, Footer.
+- [x] Páginas placeholder: /eventos, /quienes-somos, /contacto, /privacidad, /aviso-legal, /cookies.
+- [x] Responsive móvil + `prefers-reduced-motion`.
+- [x] `npm run build` y `npm run lint` OK. Commit `11dbab4`.
 
 ## Decisiones técnicas
-- next.config con `cacheComponents: true` (por create-next-app); datos mock estáticos en Fase 1.
-- Fase 1 sin imágenes reales de la comunidad: placeholders identificados en `public/images/` marcados para sustituir.
-- Logotipo provisional en `public/branding/logo.svg` hasta recibir el RG original.
+- `cacheComponents: true` activo: sin `new Date()` en render de servidor (footer usa año fijo; filtros de mock usan `TODAY` fijo hasta conectar DB).
+- lucide-react ya no incluye iconos de marca: `InstagramIcon` propio en `src/components/ui/icons.tsx`.
+- Datos mock en `src/lib/data/mock-events.ts` (evento Navidad solidaria en borrador, resto ficticios de desarrollo).
+- Imágenes y logotipo: placeholders SVG marcados "PROVISIONAL" en `public/images/` y `public/branding/`.
 
 ## Errores pendientes
 - (ninguno)
 
 ## Próximos pasos
-- Terminar landing completa → verificar build → FASE 2 (Supabase local).
+- FASE 2: Supabase local (migraciones, tablas, RLS, seed, auth).
+- Sustituir placeholders visuales cuando se reciban el logotipo RG y fotos reales.
+- Verificación visual con Playwright (capturas escritorio/móvil) pendiente de instalar navegadores.
 
 ## Nota
-- Las imágenes del logotipo y la captura de referencia NO estaban disponibles en la sesión; se construye a partir de la descripción detallada del diseño y la paleta.
+- El logotipo y la captura de referencia no estaban disponibles en la sesión; diseño construido a partir de la descripción detallada y la paleta.
+
