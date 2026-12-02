@@ -33,6 +33,10 @@ export function getReservationByToken(token: string): Reservation | null {
   return reservations.get(token) ?? null;
 }
 
+export function listReservations(): Reservation[] {
+  return [...reservations.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
 export function reserve(
   event: MockEvent,
   data: ReservationInput,

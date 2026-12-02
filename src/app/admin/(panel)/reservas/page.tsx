@@ -1,0 +1,118 @@
+﻿
+export const instant = false;
+import { getSession } from "@/lib/auth/actions";
+import { listReservations } from "@/lib/reservations/store";
+import { mockEvents, formatPrice } from "@/lib/data/mock-events";
+
+export default async function AdminReservasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; evento?: string }>;
+}) {
+  await getSession();
+  const { q, evento } = await searchParams;
+
+  let reservations = listReservations().reverse();
+  if (evento) reservations = reservations.filter((r) => r.eventSlug === evento);
+  if (q) {
+    const needle = q.toLowerCase();
+    reservations = reservations.filter(
+      (r) =>
+        r.attendeeName.toLowerCase().includes(needle) ||
+        r.email.toLowerCase().includes(needle) ||
+        r.id.toLowerCase().includes(needle),
+    );
+  }
+
+  return (
+    <div>
+      <h1 className="font-outfit text-3xl font-bold text-cream">Reservas</h1>
+      <p className="mt-1 text-sm text-cream/60">
+        {reservations.length} reserva{reservations.length === 1 ? "" : "s"}
+      </p>
+
+      <form className="mt-6 flex flex-wrap gap-3" role="search">
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Buscar por nombre, correo o nÂº de reserva"
+          aria-label="Buscar reservas"
+          className="min-w-72 flex-1 rounded-xl border border-white/15 bg-night/60 px-4 py-2.5 text-sm text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none"
+        />
+        <select
+          name="evento"
+          defaultValue={evento ?? ""}
+          aria-label="Filtrar por evento"
+          className="rounded-xl border border-white/15 bg-night/60 px-4 py-2.5 text-sm text-cream focus:border-gold focus:outline-none"
+        >
+          <option value="">Todos los eventos</option>
+          {mockEvents.map((e) => (
+            <option key={e.slug} value={e.slug}>{e.name}</option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          className="font-outfit rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-night"
+        >
+          Filtrar
+        </button>
+      </form>
+
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-navy/40">
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-cream/50">
+              <th className="px-5 py-4 font-semibold">NÂº</th>
+              <th className="px-5 py-4 font-semibold">Asistente</th>
+              <th className="px-5 py-4 font-semibold">Evento</th>
+              <th className="px-5 py-4 font-semibold">Entradas</th>
+              <th className="px-5 py-4 font-semibold">Importe</th>
+              <th className="px-5 py-4 font-semibold">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {reservations.map((r) => (
+              <tr key={r.id} className="border-b border-white/5 last:border-0 hover:bg-white/5">
+                <td className="px-5 py-4 font-mono text-xs text-cream/60">{r.id.slice(0, 8).toUpperCase()}</td>
+                <td className="px-5 py-4">
+                  <p className="font-semibold text-cream">{r.attendeeName}</p>
+                  <p className="text-xs text-cream/50">{r.email}</p>
+                </td>
+                <td className="px-5 py-4 text-cream/75">{r.eventName}</td>
+                <td className="px-5 py-4 text-cream/75">{r.cantidad}</td>
+                <td className="px-5 py-4 text-cream/75">
+                  {r.priceCents === 0 ? "Gratuito" : formatPrice(r.priceCents * r.cantidad)}
+                </td>
+                <td className="px-5 py-4">
+                  <span
+                    className={`font-outfit rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                      r.state === "confirmada"
+                        ? "border-green-400/50 text-green-300"
+                        : r.state === "pendiente_pago"
+                          ? "border-gold/50 text-gold"
+                          : "border-red-400/50 text-red-300"
+                    }`}
+                  >
+                    {r.state === "confirmada"
+                      ? "Confirmada"
+                      : r.state === "pendiente_pago"
+                        ? "Pendiente de pago"
+                        : "Cancelada"}
+                  </span>
+                </td>
+              </tr>
+            ))}
+            {reservations.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-5 py-10 text-center text-cream/50">
+                  No hay reservas que coincidan.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
