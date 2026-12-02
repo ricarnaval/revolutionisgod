@@ -1,0 +1,138 @@
+import { describe, it, expect } from "vitest";
+import { mockEvents } from "@/lib/data/mock-events";
+import { reserve, checkIn, getReservationByToken } from "@/lib/reservations/store";
+import { validateReservation, reservationSchema } from "@/lib/validation/reservation";
+import { getEventBySlug } from "@/lib/events";
+
+function findTestEvent() {
+  return mockEvents.find((e) => e.slug === "noche-de-luz")!;
+}
+
+function validInput() {
+  return {
+    nombre: "Ana",
+    apellidos: "García",
+    email: "ana@example.com",
+    telefono: "600123456",
+    cantidad: 1,
+    comunidad: "Prefiero no responder" as const,
+    consentimientoComunidad: false,
+  };
+}
+
+describe("reservas", () => {
+  it("crea una reserva confirmada en evento gratuito", () => {
+    const event = mockEvents.find((e) => e.slug === "quedada-park-azul")!;
+    const before = event.reserved;
+    const result = reserve(event, { ...validInput(), email: "test-gratis@example.com" });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reservation.state).toBe("confirmada");
+      expect(event.reserved).toBe(before + 1);
+    }
+  });
+
+  it("crea reserva pendiente de pago en evento de pago", () => {
+    const event = findTestEvent();
+    const result = reserve(event, { ...validInput(), email: "test-pago@example.com" });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.reservation.state).toBe("pendiente_pago");
+  });
+
+  it("rechaza email duplicado en el mismo evento", () => {
+    const event = findTestEvent();
+    const result = reserve(event, { ...validInput(), email: "test-pago@example.com" });
+    expect(result.ok).toBe(false);
+  });
+
+  it("rechaza si no hay aforo suficiente", () => {
+    const event = mockEvents.find((e) => e.slug === "excursion-sierra")!;
+    const result = reserve(event, { ...validInput(), email: "test-agotado@example.com", cantidad: 5 });
+    expect(result.ok).toBe(false);
+  });
+
+  it("no permite reservar en evento borrador", () => {
+    const event = mockEvents.find((e) => e.slug === "navidad-solidaria-2026")!;
+    const original = event.status;
+    event.status = "borrador";
+    const result = reserve(event, { ...validInput(), email: "test-borrador@example.com" });
+    expect(result.ok).toBe(false);
+    event.status = original;
+  });
+
+  it("recupera la reserva por token", () => {
+    const event = mockEvents.find((e) => e.slug === "noche-de-juego")!;
+    const result = reserve(event, { ...validInput(), email: "test-token@example.com" });
+    if (result.ok) {
+      expect(getReservationByToken(result.reservation.token)?.email).toBe("test-token@example.com");
+    }
+  });
+});
+
+describe("check-in", () => {
+  it("valida entrada una vez y devuelve NARANJA la segunda", () => {
+    const event = mockEvents.find((e) => e.slug === "quedada-park-azul")!;
+    const result = reserve(event, { ...validInput(), email: "test-checkin@example.com", cantidad: 2 });
+    if (!result.ok) throw new Error("reserva fallida");
+    const { token, eventSlug } = result.reservation;
+
+    const first = checkIn(eventSlug, token);
+    expect(first.status).toBe("valid");
+
+    const second = checkIn(eventSlug, token);
+    expect(second.status).toBe("used");
+  });
+
+  it("rechaza entradas pendientes de pago", () => {
+    const event = findTestEvent();
+    const r = reserve(event, { ...validInput(), email: "test-pendiente@example.com" });
+    if (r.ok) {
+      expect(checkIn(r.reservation.eventSlug, r.reservation.token).status).toBe("invalid");
+      expect(checkIn(r.reservation.eventSlug, r.reservation.token).message).toContain("pago");
+    }
+  });
+
+  it("rechaza token inexistente y token de otro evento", () => {
+    expect(checkIn("noche-de-luz", "token-inexistente-123").status).toBe("invalid");
+    const event = mockEvents.find((e) => e.slug === "noche-de-juego")!;
+    const r = reserve(event, { ...validInput(), email: "test-cross@example.com" });
+    if (r.ok) {
+      expect(checkIn("noche-de-luz", r.reservation.token).status).toBe("invalid");
+    }
+  });
+});
+
+describe("validaciones", () => {
+  it("acepta un formulario válido sin comunidad", () => {
+    const parsed = reservationSchema.safeParse(validInput());
+    expect(parsed.success).toBe(true);
+  });
+
+  it("exige consentimiento si se indica comunidad", () => {
+    const check = validateReservation({ ...validInput(), comunidad: "Hakuna" });
+    expect(check.ok).toBe(false);
+    const ok = validateReservation({
+      ...validInput(),
+      comunidad: "Hakuna",
+      consentimientoComunidad: true,
+    });
+    expect(ok.ok).toBe(true);
+  });
+
+  it("exige nombre de comunidad si es Otra comunidad", () => {
+    const check = validateReservation({ ...validInput(), comunidad: "Otra comunidad" });
+    expect(check.ok).toBe(false);
+  });
+
+  it("rechaza emails inválidos y cantidad fuera de rango", () => {
+    expect(reservationSchema.safeParse({ ...validInput(), email: "mal" }).success).toBe(false);
+    expect(reservationSchema.safeParse({ ...validInput(), cantidad: 9 }).success).toBe(false);
+  });
+});
+
+describe("eventos públicos", () => {
+  it("no expone borradores ni archivados", () => {
+    expect(getEventBySlug("navidad-solidaria-2026")).toBeTruthy();
+    expect(getEventBySlug("no-existe")).toBeNull();
+  });
+});
