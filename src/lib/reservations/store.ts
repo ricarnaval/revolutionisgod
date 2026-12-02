@@ -28,6 +28,7 @@ export type Reservation = {
 
 const reservations = new Map<string, Reservation>();
 const tokensBySlugEmail = new Map<string, string>();
+const checkIns = new Map<string, string>();
 
 export function getReservationByToken(token: string): Reservation | null {
   return reservations.get(token) ?? null;
@@ -95,4 +96,64 @@ export function cancel(token: string): boolean {
   if (event) event.reserved = Math.max(0, event.reserved - r.cantidad);
   r.state = "cancelada";
   return true;
+}
+
+export type CheckInResult = {
+  status: "valid" | "used" | "invalid";
+  message: string;
+  attendeeName?: string;
+  eventName?: string;
+  time?: string;
+};
+
+export function checkIn(eventSlug: string, token: string): CheckInResult {
+  const time = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  const reservation = reservations.get(token);
+
+  if (!reservation) {
+    return { status: "invalid", message: "Entrada no encontrada", time };
+  }
+  if (reservation.eventSlug !== eventSlug) {
+    return {
+      status: "invalid",
+      message: "Entrada de otro evento",
+      attendeeName: reservation.attendeeName,
+      time,
+    };
+  }
+  if (reservation.state === "cancelada") {
+    return {
+      status: "invalid",
+      message: "Entrada cancelada",
+      attendeeName: reservation.attendeeName,
+      eventName: reservation.eventName,
+      time,
+    };
+  }
+  if (reservation.state === "pendiente_pago") {
+    return {
+      status: "invalid",
+      message: "Entrada sin confirmar: pago pendiente",
+      attendeeName: reservation.attendeeName,
+      time,
+    };
+  }
+  const already = checkIns.get(token);
+  if (already) {
+    return {
+      status: "used",
+      message: "Esta entrada ya se utilizó",
+      attendeeName: reservation.attendeeName,
+      eventName: reservation.eventName,
+      time: already,
+    };
+  }
+  checkIns.set(token, time);
+  return {
+    status: "valid",
+    message: "Entrada válida. Acceso autorizado",
+    attendeeName: reservation.attendeeName,
+    eventName: reservation.eventName,
+    time,
+  };
 }
