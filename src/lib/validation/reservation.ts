@@ -1,0 +1,57 @@
+export const COMMUNITIES = [
+  "Hakuna",
+  "Effetá",
+  "Life Teen",
+  "Emaús",
+  "Alpha",
+  "Camino Neocatecumenal",
+  "Grupo parroquial",
+  "Otra comunidad",
+  "No pertenezco a ninguna",
+  "Prefiero no responder",
+] as const;
+
+import { z } from "zod";
+
+export const reservationSchema = z.object({
+  nombre: z.string().trim().min(2, "Introduce tu nombre").max(80),
+  apellidos: z.string().trim().min(2, "Introduce tus apellidos").max(120),
+  email: z.string().trim().email("Introduce un correo válido").max(160),
+  telefono: z
+    .string()
+    .trim()
+    .regex(/^[+0-9 ()-]{9,20}$/, "Introduce un teléfono válido")
+    .optional()
+    .or(z.literal("")),
+  fechaNacimiento: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Introduce una fecha válida")
+    .refine((v) => {
+      const d = new Date(v);
+      return !Number.isNaN(d.getTime()) && d < new Date();
+    }, "Introduce una fecha válida")
+    .optional()
+    .or(z.literal("")),
+  cantidad: z.coerce.number().int().min(1, "Mínimo 1 entrada").max(6, "Máximo 6 entradas por reserva"),
+  comunidad: z.enum(COMMUNITIES).optional(),
+  otraComunidad: z.string().trim().max(120).optional(),
+  consentimientoComunidad: z.boolean().optional().default(false),
+});
+
+export type ReservationInput = z.output<typeof reservationSchema>;
+export type ReservationFormValues = z.input<typeof reservationSchema>;
+
+export function validateReservation(data: ReservationInput) {
+  if (data.comunidad && data.comunidad !== "No pertenezco a ninguna" && data.comunidad !== "Prefiero no responder") {
+    if (data.comunidad === "Otra comunidad" && !data.otraComunidad) {
+      return { ok: false as const, error: "Indica a qué comunidad perteneces" };
+    }
+    if (!data.consentimientoComunidad) {
+      return {
+        ok: false as const,
+        error: "Necesitamos tu consentimiento explícito para guardar la información de tu comunidad",
+      };
+    }
+  }
+  return { ok: true as const };
+}
