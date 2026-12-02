@@ -47,9 +47,16 @@
 - [x] `export const instant = false` en /admin (rutas dinámicas por diseño; cookies fuera de Suspense).
 - [x] metadataBase añadida en layout raíz.
 
+## FASE 7 — Control de acceso (escáner QR) ✅
+- [x] /admin/escaner: selector de evento, cámara vía @zxing/browser, entrada manual si falla la cámara, vibración al validar.
+- [x] Semáforo: VERDE (válida, primera vez), NARANJA (ya utilizada, muestra hora del 1er acceso), ROJO (inexistente / otro evento / cancelada / pago pendiente).
+- [x] Validación SIEMPRE en servidor (`scanTicket`): control de rol (GESTOR no puede validar), sanitización del token, errores de conectividad informados sin autorizar acceso.
+- [x] Check-in atómico en memoria (Map token→hora); una sola vez salvo reentrada explícita futura. Migrar a transacción Postgres + índice único en check_ins.
+- [x] Historial de últimos 20 escaneos.
+
 ## Próximos pasos
-- FASE 7: escáner QR (página móvil + validación en servidor atómica).
-- Migrar a Supabase (auth real, RLS, transacciones) — diferido por el usuario.
+- FASE 8: pruebas (Vitest unitarias store/auth/scanner, Playwright E2E: reserva + escaneo + concurrencia).
+- Migrar a Supabase (auth real, RLS, transacciones atómicas) — diferido por el usuario.
 - Exportaciones CSV/Excel, listas de espera, reenvío de entradas — al conectar DB.
 - Verificación visual con Playwright (capturas escritorio/móvil) pendiente de instalar navegadores.
 
