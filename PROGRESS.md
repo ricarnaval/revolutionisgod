@@ -36,11 +36,21 @@
 - [x] Store en memoria (`src/lib/reservations/store.ts`) — TEMPORAL: se pierde al reiniciar; sustituir por transacciones Postgres (aforo atómico con `UPDATE ... WHERE seats_taken + n <= capacity RETURNING`).
 - [x] Wrap en Suspense por cacheComponents; lint con 1 warning aceptable (zodResolver).
 
+## FASE 6 — Administración (base) ✅
+- [x] /admin/login con credenciales demo + sesión en cookie httpOnly firmada HMAC-SHA256 (12 h). SECRET vía `ADMIN_SESSION_SECRET` (fallback dev).
+- [x] Roles: SUPERADMIN / GESTOR / ACCESO. Guard en layout + verificación en cada Server Action.
+- [x] Dashboard: reservas, entradas, ocupación, próximos eventos, últimas reservas.
+- [x] /admin/eventos: tabla, nuevo evento (Server Action con validación), editar, acciones rápidas de estado (publicar, abrir/cerrar reservas, cancelar) con revalidatePath.
+- [x] /admin/reservas: tabla con búsqueda y filtro por evento.
+- [x] Placeholders: asistentes, comunidades, escáner, estadísticas, usuarios, configuración.
+- [x] Credenciales demo (SOLO desarrollo): admin@revolutionisgod.es / dev-admin-2026; gestor@…/dev-gestor-2026; acceso@…/dev-acceso-2026.
+- [x] `export const instant = false` en /admin (rutas dinámicas por diseño; cookies fuera de Suspense).
+- [x] metadataBase añadida en layout raíz.
+
 ## Próximos pasos
-- FASE 6: administración (auth, roles, dashboard, CRUD eventos/reservas, exportaciones).
-- FASE 2/6: migrar store a Supabase (usuario decidirá cuándo; requiere Docker).
-- FASE 7: escáner QR.
-- Sustituir placeholders de instagram y tarjetas ficticias cuando haya fotos reales.
+- FASE 7: escáner QR (página móvil + validación en servidor atómica).
+- Migrar a Supabase (auth real, RLS, transacciones) — diferido por el usuario.
+- Exportaciones CSV/Excel, listas de espera, reenvío de entradas — al conectar DB.
 - Verificación visual con Playwright (capturas escritorio/móvil) pendiente de instalar navegadores.
 
 ## Nota
