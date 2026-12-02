@@ -21,9 +21,17 @@
 ## Errores pendientes
 - (ninguno)
 
+## FASE 3 — Eventos ✅
+- [x] /eventos: buscador + filtros (categoría, próximos/finalizados, gratuitos/de pago, disponibles) vía URL params + Suspense (PPR).
+- [x] /eventos/[slug]: detalle con cartel, datos, maps, disponibilidad, programa, FAQ, condiciones, accesibilidad, compartir (WhatsApp/copiar/nativo), botón fijo móvil de reserva, sidebar sticky.
+- [x] Tarjetas con botón Reservar entrada cuando hay plazas.
+- [x] generateStaticParams por evento; metadata + OG por evento.
+- Datos: mock (`src/lib/events.ts` + `src/lib/data/mock-events.ts`). Conexión a DB pendiente (usuario difiere Supabase local).
+
 ## Próximos pasos
-- FASE 2: Supabase local (migraciones, tablas, RLS, seed, auth).
-- Sustituir placeholders visuales cuando se reciban el logotipo RG y fotos reales.
+- FASE 4: reservas (formulario Zod + Server Action, aforo atómico, estados, confirmación) — puede hacerse sobre mock con los mismos interfaces y migrar a DB después.
+- Sustituir placeholders de instagram y tarjetas ficticias cuando haya fotos reales.
+- FASE 2 (Supabase local) diferida a petición del usuario hasta que decida (necesita Docker).
 - Verificación visual con Playwright (capturas escritorio/móvil) pendiente de instalar navegadores.
 
 ## Nota
