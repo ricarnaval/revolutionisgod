@@ -54,11 +54,16 @@
 - [x] Check-in atómico en memoria (Map token→hora); una sola vez salvo reentrada explícita futura. Migrar a transacción Postgres + índice único en check_ins.
 - [x] Historial de últimos 20 escaneos.
 
+## FASE 8 — Pruebas (unitarias) ✅
+- [x] Vitest instalado (`npm test` = `vitest run`). 19 tests OK: reservas (aforo, duplicados, borradores, estados), check-in (1 uso, naranja, rechazo de pendiente de pago y cross-evento), validaciones Zod (consentimiento comunidad), sesión HMAC (token manipulado), autenticación admin.
+- [x] Deps: vitest, vite (+ @zxing/library requerida por el escáner en build).
+- [ ] Playwright E2E (reserva completa + escaneo + concurrencia) — diferido hasta instalar navegadores (instalación pesada).
+- [ ] Tests de concurrencia reales requieren Postgres (transacciones) — al conectar Supabase.
+
 ## Próximos pasos
-- FASE 8: pruebas (Vitest unitarias store/auth/scanner, Playwright E2E: reserva + escaneo + concurrencia).
+- FASE 9: preparación producción (README completo, GitHub, Vercel, Supabase cloud) — requiere autorización del usuario.
 - Migrar a Supabase (auth real, RLS, transacciones atómicas) — diferido por el usuario.
 - Exportaciones CSV/Excel, listas de espera, reenvío de entradas — al conectar DB.
-- Verificación visual con Playwright (capturas escritorio/móvil) pendiente de instalar navegadores.
 
 ## Nota
 - El logotipo y la captura de referencia no estaban disponibles en la sesión; diseño construido a partir de la descripción detallada y la paleta.
