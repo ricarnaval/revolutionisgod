@@ -15,7 +15,7 @@
 ## Decisiones técnicas
 - `cacheComponents: true` activo: sin `new Date()` en render de servidor (footer usa año fijo; filtros de mock usan `TODAY` fijo hasta conectar DB).
 - lucide-react ya no incluye iconos de marca: `InstagramIcon` propio en `src/components/ui/icons.tsx`.
-- Datos mock en `src/lib/data/mock-events.ts` (evento Navidad solidaria en borrador, resto ficticios de desarrollo).
+- Datos mock en `src/lib/data/mock-events.ts`. Evento destacado real: Navidad solidaria 26/12/2026, 19:00–00:00, Seven Arroyomolinos, entrada solidaria 20 €, aforo 300 provisional, reservas abiertas; cartel `public/images/fiestadia26.png`. Resto de eventos ficticios de desarrollo.
 - Imágenes y logotipo: placeholders SVG marcados "PROVISIONAL" en `public/images/` y `public/branding/`.
 
 ## Errores pendientes
