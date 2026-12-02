@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Revolution is GOD
 
-## Getting Started
+Plataforma web de la comunidad cristiana juvenil Revolution is GOD: publicación de eventos
+y gestión de reservas de entradas con QR.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, TypeScript, React 19, Tailwind CSS 4)
+- motion, lucide-react, zod, react-hook-form, qrcode, @zxing/browser
+- Vitest (pruebas unitarias)
+- Supabase (PostgreSQL) — integración pendiente (fase 2)
+
+## Estado actual
+
+La aplicación funciona con datos demo en memoria (`src/lib/data/mock-events.ts`,
+`src/lib/reservations/store.ts`). Las reservas y check-ins **se pierden al reiniciar el
+servidor**: la integración con Supabase (auth, RLS, transacciones atómicas) está pendiente.
+
+## Arranque local
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variables de entorno
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copia `.env.example` a `.env.local` y rellena los valores:
 
-## Learn More
+- `NEXT_PUBLIC_SITE_URL` — URL pública (http://localhost:3000 en local)
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — al integrar Supabase
+- `SUPABASE_SERVICE_ROLE_KEY` — solo servidor, NUNCA exponer al cliente
+- `ADMIN_SESSION_SECRET` — secreto para firmar las sesiones de administración
 
-To learn more about Next.js, take a look at the following resources:
+## Credenciales de administración (SOLO desarrollo)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `admin@revolutionisgod.es` / `dev-admin-2026` (SUPERADMIN)
+- `gestor@revolutionisgod.es` / `dev-gestor-2026` (GESTOR)
+- `acceso@revolutionisgod.es` / `dev-acceso-2026` (CONTROL DE ACCESO)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Sustituir por Supabase Auth antes de producción.
 
-## Deploy on Vercel
+## Comandos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | Desarrollo |
+| `npm run build` | Compilación de producción |
+| `npm run lint` | ESLint |
+| `npm test` | Pruebas unitarias (Vitest) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Despliegue en Vercel
+
+1. Sube el repositorio a GitHub (rama `main`).
+2. En Vercel: **Add New → Project** e importa el repositorio.
+3. Framework: Next.js (autodetectado). No requiere build custom.
+4. Configura las variables de entorno de `.env.example` en *Settings → Environment Variables*
+   (`ADMIN_SESSION_SECRET` con un valor aleatorio fuerte en producción).
+5. Despliega. Cada push a `main` hará deploy automático.
+
+> Mientras el almacenamiento esté en memoria, cada deploy reinicia reservas. No publicar
+> eventos reales hasta conectar Supabase.
+
+## Seguridad
+
+- No commitear nunca `.env.local` ni claves (ya cubierto por `.gitignore`).
+- `SUPABASE_SERVICE_ROLE_KEY` nunca debe llegar al cliente.
+- La reserva y el check-in se validan siempre en el servidor.
+- El evento inicial (Navidad solidaria) tiene datos oficiales; el resto son ficticios.
