@@ -9,13 +9,14 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
-            <Image
-              src="/branding/logo.svg"
-              alt="Logotipo Revolution is GOD"
-              width={48}
-              height={48}
-              className="rounded-full"
-            />
+            <span className="rounded-full bg-cream p-1 ring-2 ring-gold/70">
+              <Image
+                src="/branding/logo-rg.png"
+                alt="Logotipo Revolution is GOD"
+                width={44}
+                height={44}
+              />
+            </span>
             <span className="font-outfit font-bold uppercase tracking-widest text-cream">
               Revolution <span className="text-gold">is GOD</span>
             </span>

@@ -66,11 +66,10 @@ export function CountdownTicket({ event }: { event: MockEvent }) {
             <div className="flex-1 p-6 sm:p-8">
               <div className="flex items-center gap-3">
                 <Image
-                  src="/branding/logo.svg"
+                  src="/branding/logo-rg.png"
                   alt="Logotipo RG"
                   width={40}
                   height={40}
-                  className="rounded-full"
                 />
                 <div>
                   <p className="font-outfit text-[10px] font-bold uppercase tracking-[0.25em] text-plum/60">

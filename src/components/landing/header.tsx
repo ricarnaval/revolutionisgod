@@ -33,14 +33,15 @@ export function Header() {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-3" aria-label="Revolution is GOD â€” inicio">
-          <Image
-            src="/branding/logo.svg"
-            alt="Logotipo Revolution is GOD"
-            width={44}
-            height={44}
-            className="rounded-full"
-            priority
-          />
+          <span className="rounded-full bg-cream p-1 ring-2 ring-gold/70">
+            <Image
+              src="/branding/logo-rg.png"
+              alt="Logotipo Revolution is GOD"
+              width={40}
+              height={40}
+              priority
+            />
+          </span>
           <span className="font-outfit text-sm font-semibold uppercase tracking-widest text-cream sm:text-base">
             Revolution <span className="text-gold">is GOD</span>
           </span>

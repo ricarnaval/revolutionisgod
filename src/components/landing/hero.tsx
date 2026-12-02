@@ -7,8 +7,8 @@ export function Hero() {
   return (
     <section className="relative isolate overflow-hidden">
       <Image
-        src="/images/hero-placeholder.svg"
-        alt="Jóvenes sonrientes celebrando en un evento — imagen provisional"
+        src="/images/hero-jovenes.png"
+        alt="Jóvenes sonrientes celebrando en un evento con una cruz luminosa al fondo"
         fill
         priority
         sizes="100vw"
