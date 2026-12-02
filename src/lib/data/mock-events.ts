@@ -23,6 +23,7 @@ export type MockEvent = {
   date: string;
   endDate?: string;
   time: string;
+  endTime?: string;
   location: string;
   city: string;
   priceCents: number;
@@ -39,17 +40,19 @@ export const mockEvents: MockEvent[] = [
     name: "Fiesta católica de Navidad solidaria",
     category: "Solidaridad",
     description:
-      "Una fiesta juvenil para celebrar juntos la Navidad, conocer gente, compartir la fe y ayudar a que otros niños puedan recibir sus regalos navideños.",
+      "Una fiesta juvenil para celebrar juntos la Navidad, conocer gente, compartir la fe y ayudar a que otros niños puedan recibir sus regalos navideños. El 100% de lo recaudado será para niños que no tienen regalos en Reyes, en colaboración con Cruz Roja. Trae juguetes que ya no uses para donar.",
     date: "2026-12-26",
-    time: "18:00",
+    endDate: "2026-12-27",
+    time: "19:00",
+    endTime: "00:00",
     location: "Seven",
     city: "Arroyomolinos, Madrid",
-    priceCents: 0,
+    priceCents: 2000,
     capacity: 300,
     reserved: 0,
-    status: "borrador",
+    status: "reservas_abiertas",
     featured: true,
-    image: "/images/event-navidad.svg",
+    image: "/images/fiestadia26.png",
   },
   {
     slug: "noche-de-luz",

@@ -6,10 +6,10 @@ import Link from "next/link";
 import { ArrowDownRight, CalendarDays, MapPin } from "lucide-react";
 import type { MockEvent } from "@/lib/data/mock-events";
 
-function useCountdown(target: string) {
+function useCountdown(target: string, time: string) {
   const [left, setLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
   useEffect(() => {
-    const t = new Date(`${target}T18:00:00+01:00`).getTime();
+    const t = new Date(`${target}T${time}:00+01:00`).getTime();
     const tick = () => {
       const diff = Math.max(0, t - Date.now());
       setLeft({
@@ -22,7 +22,7 @@ function useCountdown(target: string) {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [target]);
+  }, [target, time]);
   return left;
 }
 
@@ -40,7 +40,7 @@ function Unit({ value, label }: { value: number; label: string }) {
 }
 
 export function CountdownTicket({ event }: { event: MockEvent }) {
-  const left = useCountdown(event.date);
+  const left = useCountdown(event.date, event.time);
   return (
     <section className="relative px-4 py-16 sm:px-6">
       <div className="mx-auto max-w-5xl">
@@ -90,6 +90,7 @@ export function CountdownTicket({ event }: { event: MockEvent }) {
                     month: "long",
                   })}{" "}
                   · {event.time}
+                  {event.endTime ? `–${event.endTime}` : ""}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin size={16} className="text-violet" aria-hidden />
