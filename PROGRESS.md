@@ -5,7 +5,8 @@
 - [x] Dependencias: motion, lucide-react, zod, react-hook-form.
 - [x] Tokens de identidad visual en globals.css (`night, navy, plum, violet, gold, cream`).
 - [x] Tipografías: Permanent Marker / Outfit / Inter (next/font).
-- [x] Logotipo provisional `public/branding/logo.svg` (sustituir por RG original).
+- [x] Logotipo RG original integrado: `public/branding/logo-rg.png` (fondo blanco eliminado con System.Drawing) + favicon `src/app/icon.png`.
+- [x] Hero con foto real `public/images/hero-jovenes.png` (referencias/juventud.png).
 - [x] Landing: Header sticky + hamburguesa, Hero, Ticket countdown, Próximos eventos, Quiénes somos, Instagram, Footer.
 - [x] Páginas placeholder: /eventos, /quienes-somos, /contacto, /privacidad, /aviso-legal, /cookies.
 - [x] Responsive móvil + `prefers-reduced-motion`.
