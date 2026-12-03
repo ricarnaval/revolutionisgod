@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import {
   CalendarDays,
   Clock,
@@ -20,13 +21,14 @@ import { availability, formatPrice } from "@/lib/data/mock-events";
 
 type Params = Promise<{ slug: string }>;
 
-export function generateStaticParams() {
-  return getPublicEvents().map((e) => ({ slug: e.slug }));
+export async function generateStaticParams() {
+  const events = await getPublicEvents();
+  return events.map((e) => ({ slug: e.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) return { title: "Evento no encontrado" };
   return {
     title: event.name,
@@ -39,9 +41,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function EventDetailPage({ params }: { params: Params }) {
+export default function EventDetailPage({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<div className="flex-1" />}>
+      <Detail params={params} />
+    </Suspense>
+  );
+}
+
+async function Detail({ params }: { params: Params }) {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) notFound();
 
   const avail = availability(event);

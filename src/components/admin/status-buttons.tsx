@@ -4,8 +4,6 @@ import { useState, useTransition } from "react";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import type { EventStatus } from "@/lib/data/mock-events";
 
-type UpdateFn = (slug: string, status: EventStatus) => Promise<{ ok: boolean; error?: string }>;
-
 export function StatusButtons({
   slug,
   status,

@@ -131,8 +131,8 @@ describe("validaciones", () => {
 });
 
 describe("eventos públicos", () => {
-  it("no expone borradores ni archivados", () => {
-    expect(getEventBySlug("navidad-solidaria-2026")).toBeTruthy();
-    expect(getEventBySlug("no-existe")).toBeNull();
+  it("no expone borradores ni archivados", async () => {
+    expect(await getEventBySlug("navidad-solidaria-2026")).toBeTruthy();
+    expect(await getEventBySlug("no-existe")).toBeNull();
   });
 });

@@ -3,10 +3,11 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import QRCode from "qrcode";
-import { MapPin, CalendarDays, BadgeCheck, Ban } from "lucide-react";
+import { MapPin, CalendarDays, BadgeCheck, Ban, Clock, Ticket } from "lucide-react";
 import { Header } from "@/components/landing/header";
 import { Footer } from "@/components/landing/footer";
-import { getReservationByToken } from "@/lib/reservations/store";
+import { SaveButtons } from "@/components/booking/save-buttons";
+import { findReservationByToken } from "@/lib/reservations/store";
 
 type Params = Promise<{ token: string }>;
 
@@ -18,14 +19,14 @@ export const metadata: Metadata = {
 export default function EntradaPage({ params }: { params: Params }) {
   return (
     <Suspense fallback={<div className="flex-1" />}>
-      <Ticket params={params} />
+      <Entrada params={params} />
     </Suspense>
   );
 }
 
-async function Ticket({ params }: { params: Params }) {
+async function Entrada({ params }: { params: Params }) {
   const { token } = await params;
-  const reservation = getReservationByToken(token);
+  const reservation = await findReservationByToken(token);
   if (!reservation) notFound();
 
   const qrDataUrl = await QRCode.toDataURL(token, {
@@ -36,10 +37,17 @@ async function Ticket({ params }: { params: Params }) {
 
   const estado =
     reservation.state === "confirmada"
-      ? { label: "Confirmada", icon: <BadgeCheck size={16} aria-hidden />, className: "border-green-400/50 text-green-300" }
+      ? { label: "Confirmada", icon: <BadgeCheck size={16} aria-hidden />, className: "border-green-500 bg-green-500/10 text-green-700" }
       : reservation.state === "pendiente_pago"
-        ? { label: "Pendiente de pago", icon: <CalendarDays size={16} aria-hidden />, className: "border-gold/60 text-gold" }
-        : { label: "Cancelada", icon: <Ban size={16} aria-hidden />, className: "border-red-400/50 text-red-300" };
+        ? { label: "Pendiente de pago", icon: <Clock size={16} aria-hidden />, className: "border-gold bg-gold/10 text-plum" }
+        : { label: "Cancelada", icon: <Ban size={16} aria-hidden />, className: "border-red-400 bg-red-400/10 text-red-700" };
+
+  const dateLabel = new Date(`${reservation.eventDate}T12:00:00`).toLocaleDateString("es-ES", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <>
@@ -47,7 +55,7 @@ async function Ticket({ params }: { params: Params }) {
       <main className="flex-1 px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-md">
           <div
-            className="overflow-hidden rounded-2xl bg-cream text-night shadow-2xl"
+            className="overflow-hidden rounded-2xl bg-cream text-night shadow-2xl print:shadow-none"
             style={{
               maskImage:
                 "radial-gradient(11px at 0 50%, transparent 97%, black), radial-gradient(11px at 100% 50%, transparent 97%, black)",
@@ -57,24 +65,28 @@ async function Ticket({ params }: { params: Params }) {
               WebkitMaskComposite: "source-in",
             }}
           >
-            <div className="bg-night px-6 pb-6 pt-8 text-center">
+            <div className="relative aspect-[3/4]">
               <Image
-                src="/branding/logo-rg.png"
-                alt="Logotipo RG"
-                width={72}
-                height={72}
-                className="mx-auto rounded-full bg-cream/95 p-1 ring-2 ring-gold/70"
+                src={reservation.eventImage ?? "/images/event-juegos.svg"}
+                alt={`Cartel de ${reservation.eventName}`}
+                fill
+                sizes="(min-width: 768px) 448px, 100vw"
+                className="object-cover"
+                priority
               />
-              <p className="font-outfit mt-3 text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
-                Revolution is GOD · Entrada
-              </p>
-              <h1 className="font-outfit mt-2 text-xl font-extrabold leading-tight text-cream">
-                {reservation.eventName}
-              </h1>
+              <div className="absolute inset-0 bg-gradient-to-t from-night via-night/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5">
+                <p className="font-outfit text-[10px] font-bold uppercase tracking-[0.3em] text-gold">
+                  Revolution is GOD · Entrada
+                </p>
+                <h1 className="font-outfit mt-1 text-xl font-extrabold leading-tight text-cream">
+                  {reservation.eventName}
+                </h1>
+              </div>
             </div>
 
-            <div className="border-y-2 border-dashed border-night/15 px-6 py-6">
-              <dl className="flex flex-col gap-3 text-sm">
+            <div className="border-b-2 border-dashed border-night/15 px-6 py-5">
+              <dl className="flex flex-col gap-2.5 text-sm">
                 <div className="flex items-center justify-between gap-4">
                   <dt className="font-outfit font-semibold uppercase tracking-wider text-plum/60">Asistente</dt>
                   <dd className="font-semibold text-plum">{reservation.attendeeName}</dd>
@@ -84,14 +96,15 @@ async function Ticket({ params }: { params: Params }) {
                   <dd className="text-plum">
                     <span className="inline-flex items-center gap-1.5">
                       <CalendarDays size={14} className="text-violet" aria-hidden />
-                      {new Date(`${reservation.eventDate}T12:00:00`).toLocaleDateString("es-ES", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}{" "}
-                      · {reservation.eventTime}
-                      {reservation.eventEndTime ? `–${reservation.eventEndTime}` : ""}
+                      {dateLabel}
                     </span>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="font-outfit font-semibold uppercase tracking-wider text-plum/60">Horario</dt>
+                  <dd className="text-plum">
+                    {reservation.eventTime}
+                    {reservation.eventEndTime ? ` – ${reservation.eventEndTime}` : ""} h
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
@@ -99,12 +112,19 @@ async function Ticket({ params }: { params: Params }) {
                   <dd className="text-plum">
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin size={14} className="text-violet" aria-hidden />
-                      {reservation.location}
+                      {reservation.location}, {reservation.city}
                     </span>
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="font-outfit font-semibold uppercase tracking-wider text-plum/60">Nº</dt>
+                  <dt className="font-outfit font-semibold uppercase tracking-wider text-plum/60">Entradas</dt>
+                  <dd className="inline-flex items-center gap-1.5 text-plum">
+                    <Ticket size={14} className="text-violet" aria-hidden />
+                    {reservation.cantidad}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="font-outfit font-semibold uppercase tracking-wider text-plum/60">Nº reserva</dt>
                   <dd className="font-mono text-xs text-plum">{reservation.id.slice(0, 8).toUpperCase()}</dd>
                 </div>
               </dl>
@@ -119,7 +139,7 @@ async function Ticket({ params }: { params: Params }) {
                 height={220}
                 className="rounded-xl"
               />
-              <p className="mt-4 text-xs text-plum/60">
+              <p className="mt-4 text-center text-xs text-plum/60">
                 Presenta este QR en el acceso. Cada entrada es personal e intransferible.
               </p>
               <span
@@ -130,9 +150,10 @@ async function Ticket({ params }: { params: Params }) {
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-cream/40">
-            Guarda esta página o comparte el enlace de forma voluntaria. La entrada no se ha enviado
-            por email (servicio pendiente de configuración).
+          <SaveButtons url={`https://revolutionisgod.es/entrada/${token}`} />
+
+          <p className="mt-6 text-center text-xs text-cream/40 print:hidden">
+            La entrada no se ha enviado por email (servicio pendiente de configuración).
           </p>
         </div>
       </main>

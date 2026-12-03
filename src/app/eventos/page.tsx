@@ -52,7 +52,7 @@ async function EventList({ searchParams }: { searchParams: SearchParams }) {
     precio: first(sp.precio) as Filters["precio"],
     disponibilidad: first(sp.disponibilidad) as Filters["disponibilidad"],
   };
-  const events = getPublicEvents(filters);
+  const events = await getPublicEvents(filters);
 
   return (
     <>

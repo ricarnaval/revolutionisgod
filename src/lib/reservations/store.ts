@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "crypto";
+import { randomBytes } from "crypto";
 import type { MockEvent } from "@/lib/data/mock-events";
 import { mockEvents } from "@/lib/data/mock-events";
 import type { ReservationInput } from "@/lib/validation/reservation";
@@ -22,6 +22,7 @@ export type Reservation = {
   email: string;
   cantidad: number;
   priceCents: number;
+  eventImage?: string;
   state: ReservationState;
   createdAt: string;
 };
@@ -31,6 +32,37 @@ const tokensBySlugEmail = new Map<string, string>();
 const checkIns = new Map<string, string>();
 
 export function getReservationByToken(token: string): Reservation | null {
+  return reservations.get(token) ?? null;
+}
+
+export async function findReservationByToken(token: string): Promise<Reservation | null> {
+  const { getSupabaseAnon } = await import("@/lib/supabase/server");
+  const supabase = getSupabaseAnon();
+  if (supabase) {
+    const { data } = await supabase.rpc("get_reservation_by_token", { p_token: token });
+    if (data && typeof data === "object" && "token" in (data as Record<string, unknown>)) {
+      const r = data as Record<string, unknown>;
+      return {
+        id: String(r.id),
+        token: String(r.token),
+        eventSlug: String(r.eventSlug),
+        eventName: String(r.eventName),
+        eventDate: String(r.eventDate),
+        eventTime: String(r.eventTime).slice(0, 5),
+        eventEndTime: r.eventEndTime ? String(r.eventEndTime).slice(0, 5) : undefined,
+        location: String(r.location),
+        city: String(r.city),
+        attendeeName: String(r.attendeeName),
+        email: "",
+        cantidad: Number(r.seats),
+        priceCents: Number(r.priceCents),
+        eventImage: r.eventImage ? String(r.eventImage) : undefined,
+        state: (String(r.state) === "confirmada" ? "confirmada" : "pendiente_pago") as ReservationState,
+        createdAt: String(r.createdAt),
+      };
+    }
+    if (data === null) return null;
+  }
   return reservations.get(token) ?? null;
 }
 
@@ -78,6 +110,7 @@ export function reserve(
     email: data.email,
     cantidad: data.cantidad,
     priceCents: event.priceCents,
+    eventImage: event.image,
     state: event.priceCents === 0 ? "confirmada" : "pendiente_pago",
     createdAt: new Date().toISOString(),
   };

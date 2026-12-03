@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CheckCircle2, Clock, Ticket, PartyPopper } from "lucide-react";
 import { Header } from "@/components/landing/header";
 import { Footer } from "@/components/landing/footer";
 import { Confetti } from "@/components/booking/confetti";
-import { getReservationByToken } from "@/lib/reservations/store";
+import { findReservationByToken } from "@/lib/reservations/store";
 
 export const metadata: Metadata = {
-  title: "Confirmación de reserva",
+  title: "ConfirmaciÃ³n de reserva",
   robots: { index: false },
 };
 
@@ -24,7 +24,7 @@ export default function ConfirmacionPage({ searchParams }: { searchParams: Searc
 
 async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
   const { token } = await searchParams;
-  const reservation = token ? getReservationByToken(token) : null;
+  const reservation = token ? await findReservationByToken(token) : null;
   const eventUrl = reservation ? `/eventos/${reservation.eventSlug}` : "/eventos";
 
   return (
@@ -39,22 +39,22 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
                 <>
                   <CheckCircle2 size={64} className="mx-auto text-green-400" aria-hidden />
                   <h1 className="font-marker mt-6 text-4xl text-cream sm:text-5xl">
-                    ¡Ya eres parte de la <span className="text-gold">revolución</span>!
+                    Â¡Ya eres parte de la <span className="text-gold">revoluciÃ³n</span>!
                   </h1>
                   <p className="mt-4 text-lg text-cream/80">
-                    Nos vemos en la próxima fiesta. Tu reserva está confirmada.
+                    Nos vemos en la prÃ³xima fiesta. Tu reserva estÃ¡ confirmada.
                   </p>
                 </>
               ) : (
                 <>
                   <Clock size={64} className="mx-auto text-gold" aria-hidden />
                   <h1 className="font-marker mt-6 text-4xl text-cream sm:text-5xl">
-                    ¡Reserva <span className="text-gold">guardada</span>!
+                    Â¡Reserva <span className="text-gold">guardada</span>!
                   </h1>
                   <p className="mt-4 text-lg text-cream/80">
-                    Tu reserva está pendiente de pago presencial de{" "}
-                    {((reservation.priceCents * reservation.cantidad) / 100).toFixed(2).replace(".", ",")} €.
-                    La entrada se activará cuando se confirme el pago. Te contactaremos por correo.
+                    Tu reserva estÃ¡ pendiente de pago presencial de{" "}
+                    {((reservation.priceCents * reservation.cantidad) / 100).toFixed(2).replace(".", ",")} â‚¬.
+                    La entrada se activarÃ¡ cuando se confirme el pago. Te contactaremos por correo.
                   </p>
                 </>
               )}
@@ -70,12 +70,12 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
                         month: "long",
                         year: "numeric",
                       })}{" "}
-                      · {reservation.eventTime}
-                      {reservation.eventEndTime ? `–${reservation.eventEndTime}` : ""} h
+                      Â· {reservation.eventTime}
+                      {reservation.eventEndTime ? `â€“${reservation.eventEndTime}` : ""} h
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-cream/50">Ubicación</dt>
+                    <dt className="text-cream/50">UbicaciÃ³n</dt>
                     <dd>{reservation.location}, {reservation.city}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
@@ -83,7 +83,7 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
                     <dd>{reservation.attendeeName}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-cream/50">Nº de reserva</dt>
+                    <dt className="text-cream/50">NÂº de reserva</dt>
                     <dd className="font-mono">{reservation.id.slice(0, 8).toUpperCase()}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
@@ -104,12 +104,12 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
 
               <div className="mt-6 flex flex-wrap justify-center gap-4">
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`¡Me he apuntado a ${reservation.eventName}! 🎉 Lía a tus amigos y ven con nosotros: https://revolutionisgod.es${eventUrl}`)}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(`Â¡Me he apuntado a ${reservation.eventName}! ðŸŽ‰ LÃ­a a tus amigos y ven con nosotros: https://revolutionisgod.es${eventUrl}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-outfit inline-flex items-center gap-2 rounded-full border-2 border-gold px-6 py-3 text-sm font-bold text-gold hover:bg-gold hover:text-night"
                 >
-                  <PartyPopper size={17} aria-hidden /> ¡Lía a tus amigos!
+                  <PartyPopper size={17} aria-hidden /> Â¡LÃ­a a tus amigos!
                 </a>
                 <Link
                   href={eventUrl}
@@ -126,8 +126,8 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
               </div>
 
               <p className="mt-8 text-xs text-cream/40">
-                La entrada no se ha enviado por email todavía (servicio de correo pendiente de
-                configuración). Guarda este enlace o tu entrada digital.
+                La entrada no se ha enviado por email todavÃ­a (servicio de correo pendiente de
+                configuraciÃ³n). Guarda este enlace o tu entrada digital.
               </p>
             </>
           ) : (

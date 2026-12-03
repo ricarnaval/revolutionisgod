@@ -13,7 +13,7 @@ type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) return { title: "Evento no encontrado" };
   return { title: `Reservar — ${event.name}`, robots: { index: false } };
 }
@@ -28,7 +28,7 @@ export default function ReservarPage({ params }: { params: Params }) {
 
 async function Reservar({ params }: { params: Params }) {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) notFound();
 
   const avail = availability(event);
