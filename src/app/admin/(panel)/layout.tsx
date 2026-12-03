@@ -24,10 +24,10 @@ const MENU = [
   { href: "/admin/reservas", label: "Reservas", icon: Ticket },
   { href: "/admin/asistentes", label: "Asistentes", icon: Users },
   { href: "/admin/comunidades", label: "Comunidades", icon: HeartHandshake },
-  { href: "/admin/escaner", label: "EscÃ¡ner QR", icon: ScanLine },
-  { href: "/admin/estadisticas", label: "EstadÃ­sticas", icon: BarChart3 },
+  { href: "/admin/escaner", label: "Escáner QR", icon: ScanLine },
+  { href: "/admin/estadisticas", label: "Estadísticas", icon: BarChart3 },
   { href: "/admin/usuarios", label: "Usuarios", icon: UserCog },
-  { href: "/admin/configuracion", label: "ConfiguraciÃ³n", icon: Settings },
+  { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ];
 
 export default async function AdminPanelLayout({ children }: { children: ReactNode }) {
@@ -45,7 +45,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
             Revolution <span className="text-gold">is GOD</span>
           </span>
         </Link>
-        <nav className="flex-1 px-3" aria-label="MenÃº de administraciÃ³n">
+        <nav className="flex-1 px-3" aria-label="Menú de administración">
           <ul className="flex flex-col gap-1">
             {MENU.map(({ href, label, icon: Icon }) => (
               <li key={href}>
@@ -81,7 +81,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
         </header>
 
         <div className="lg:hidden border-b border-white/10 bg-navy/40 px-3 py-2">
-          <nav aria-label="MenÃº de administraciÃ³n mÃ³vil" className="overflow-x-auto">
+          <nav aria-label="Menú de administración móvil" className="overflow-x-auto">
             <ul className="flex gap-1 whitespace-nowrap">
               {MENU.map(({ href, label, icon: Icon }) => (
                 <li key={href}>

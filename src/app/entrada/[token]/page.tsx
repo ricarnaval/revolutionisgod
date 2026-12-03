@@ -150,7 +150,7 @@ async function Entrada({ params }: { params: Params }) {
             </div>
           </div>
 
-          <SaveButtons url={`https://revolutionisgod.es/entrada/${token}`} />
+          <SaveButtons pdfUrl={`/api/entrada/${token}/pdf`} />
 
           <p className="mt-6 text-center text-xs text-cream/40 print:hidden">
             La entrada no se ha enviado por email (servicio pendiente de configuración).

@@ -32,7 +32,7 @@ export function Header() {
       } border-b border-white/5`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-3" aria-label="Revolution is GOD â€” inicio">
+        <Link href="/" className="flex items-center gap-3" aria-label="Revolution is GOD — inicio">
           <span className="rounded-full bg-cream p-1 ring-2 ring-gold/70">
             <Image
               src="/branding/logo-rg.png"

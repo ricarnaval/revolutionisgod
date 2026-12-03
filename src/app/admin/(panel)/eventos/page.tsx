@@ -40,7 +40,7 @@ export default async function AdminEventosPage() {
             <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-cream/50">
               <th className="px-5 py-4 font-semibold">Evento</th>
               <th className="px-5 py-4 font-semibold">Fecha</th>
-              <th className="px-5 py-4 font-semibold">OcupaciÃ³n</th>
+              <th className="px-5 py-4 font-semibold">Ocupación</th>
               <th className="px-5 py-4 font-semibold">Precio</th>
               <th className="px-5 py-4 font-semibold">Estado</th>
               <th className="px-5 py-4 font-semibold text-right">Acciones</th>
@@ -52,7 +52,7 @@ export default async function AdminEventosPage() {
                 <td className="px-5 py-4">
                   <p className="font-semibold text-cream">{e.name}</p>
                   <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-cream/50">
-                    <MapPin size={12} aria-hidden /> {e.city} Â· {e.category}
+                    <MapPin size={12} aria-hidden /> {e.city} · {e.category}
                   </p>
                 </td>
                 <td className="px-5 py-4 text-cream/75">

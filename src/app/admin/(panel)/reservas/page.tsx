@@ -35,7 +35,7 @@ export default async function AdminReservasPage({
         <input
           name="q"
           defaultValue={q}
-          placeholder="Buscar por nombre, correo o nÂº de reserva"
+          placeholder="Buscar por nombre, correo o nº de reserva"
           aria-label="Buscar reservas"
           className="min-w-72 flex-1 rounded-xl border border-white/15 bg-night/60 px-4 py-2.5 text-sm text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none"
         />
@@ -62,7 +62,7 @@ export default async function AdminReservasPage({
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-cream/50">
-              <th className="px-5 py-4 font-semibold">NÂº</th>
+              <th className="px-5 py-4 font-semibold">Nº</th>
               <th className="px-5 py-4 font-semibold">Asistente</th>
               <th className="px-5 py-4 font-semibold">Evento</th>
               <th className="px-5 py-4 font-semibold">Entradas</th>

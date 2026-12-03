@@ -21,7 +21,7 @@ export default async function AdminDashboard() {
     { label: "Reservas", value: reservations.length, icon: Ticket },
     { label: "Entradas reservadas", value: totalReserved, icon: Users },
     { label: "Eventos activos", value: upcoming.length, icon: CalendarDays },
-    { label: "OcupaciÃ³n", value: `${occupancy}%`, icon: Percent },
+    { label: "Ocupación", value: `${occupancy}%`, icon: Percent },
   ];
 
   return (
@@ -41,7 +41,7 @@ export default async function AdminDashboard() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-white/10 bg-navy/40 p-6">
-          <h2 className="font-outfit text-lg font-bold text-cream">PrÃ³ximos eventos</h2>
+          <h2 className="font-outfit text-lg font-bold text-cream">Próximos eventos</h2>
           <ul className="mt-4 flex flex-col gap-3">
             {upcoming.map((e) => (
               <li key={e.slug} className="flex items-center justify-between gap-4 rounded-xl bg-white/5 px-4 py-3">
@@ -50,7 +50,7 @@ export default async function AdminDashboard() {
                     {e.name}
                   </Link>
                   <p className="text-xs text-cream/50">
-                    {new Date(`${e.date}T12:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} Â·{" "}
+                    {new Date(`${e.date}T12:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "short" })} ·{" "}
                     {e.city}
                   </p>
                 </div>
@@ -64,7 +64,7 @@ export default async function AdminDashboard() {
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-navy/40 p-6">
-          <h2 className="font-outfit text-lg font-bold text-cream">Ãšltimas reservas</h2>
+          <h2 className="font-outfit text-lg font-bold text-cream">Últimas reservas</h2>
           <ul className="mt-4 flex flex-col gap-3">
             {reservations.slice(-5).reverse().map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-4 rounded-xl bg-white/5 px-4 py-3">
@@ -78,7 +78,7 @@ export default async function AdminDashboard() {
               </li>
             ))}
             {reservations.length === 0 && (
-              <li className="text-sm text-cream/50">AÃºn no hay reservas registradas.</li>
+              <li className="text-sm text-cream/50">Aún no hay reservas registradas.</li>
             )}
           </ul>
         </section>
@@ -86,7 +86,7 @@ export default async function AdminDashboard() {
 
       <p className="mt-6 inline-flex items-center gap-2 text-xs text-cream/40">
         <TrendingUp size={14} aria-hidden />
-        Las estadÃ­sticas se calcularÃ¡n con datos reales al conectar la base de datos.
+        Las estadísticas se calcularán con datos reales al conectar la base de datos.
       </p>
     </div>
   );
