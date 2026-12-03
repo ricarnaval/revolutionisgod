@@ -2,7 +2,47 @@
 export const instant = false;
 import { getSession } from "@/lib/auth/actions";
 import { listReservations } from "@/lib/reservations/store";
+import { getSupabaseService } from "@/lib/supabase/server";
 import { mockEvents, formatPrice } from "@/lib/data/mock-events";
+import type { Reservation } from "@/lib/reservations/store";
+
+async function listDbReservations(evento?: string): Promise<Reservation[] | null> {
+  const service = getSupabaseService();
+  if (!service) return null;
+  let query = service
+    .from("reservations")
+    .select("id, seats, state, created_at, attendees(name,email), events(name,slug), events(price_cents)")
+    .order("created_at", { ascending: false });
+  if (evento) query = query.eq("events.slug", evento);
+  const { data, error } = await query;
+  if (error || !data) return null;
+  const rows = data as unknown as Array<{
+    id: string;
+    seats: number;
+    state: string;
+    created_at: string;
+    attendees: { name: string; email: string };
+    events: { name: string; slug: string; price_cents: number };
+  }>;
+  return rows
+    .filter((r) => r.attendees && r.events)
+    .map((r) => ({
+      id: r.id,
+      token: "",
+      eventSlug: r.events.slug,
+      eventName: r.events.name,
+      eventDate: "",
+      eventTime: "",
+      location: "",
+      city: "",
+      attendeeName: r.attendees.name,
+      email: r.attendees.email,
+      cantidad: r.seats,
+      priceCents: r.events.price_cents,
+      state: (r.state === "confirmada" ? "confirmada" : r.state === "pendiente_pago" ? "pendiente_pago" : "cancelada") as Reservation["state"],
+      createdAt: r.created_at,
+    }));
+}
 
 export default async function AdminReservasPage({
   searchParams,
@@ -12,7 +52,8 @@ export default async function AdminReservasPage({
   await getSession();
   const { q, evento } = await searchParams;
 
-  let reservations = listReservations().reverse();
+  let reservations = await listDbReservations(evento);
+  if (!reservations) reservations = listReservations().reverse();
   if (evento) reservations = reservations.filter((r) => r.eventSlug === evento);
   if (q) {
     const needle = q.toLowerCase();
