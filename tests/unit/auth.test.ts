@@ -20,13 +20,13 @@ describe("sesión", () => {
 
 describe("autenticación admin", () => {
   it("valida credenciales correctas", () => {
-    const user = authenticate("admin@revolutionisgod.es", "dev-admin-2026");
+    const user = authenticate("info@revolutionisgood.es", "RevolutionIsGod");
     expect(user?.role).toBe("SUPERADMIN");
   });
 
   it("rechaza credenciales incorrectas", () => {
-    expect(authenticate("admin@revolutionisgod.es", "mala")).toBeNull();
-    expect(authenticate("nadie@revolutionisgod.es", "dev-admin-2026")).toBeNull();
+    expect(authenticate("info@revolutionisgood.es", "mala")).toBeNull();
+    expect(authenticate("nadie@revolutionisgod.es", "RevolutionIsGod")).toBeNull();
   });
 
   it("cookie de sesión tiene nombre constante", () => {

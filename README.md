@@ -36,11 +36,13 @@ Copia `.env.example` a `.env.local` y rellena los valores:
 
 ## Credenciales de administración (SOLO desarrollo)
 
-- `admin@revolutionisgod.es` / `dev-admin-2026` (SUPERADMIN)
+- `info@revolutionisgood.es` / (contraseña en el código de desarrollo) (SUPERADMIN)
 - `gestor@revolutionisgod.es` / `dev-gestor-2026` (GESTOR)
 - `acceso@revolutionisgod.es` / `dev-acceso-2026` (CONTROL DE ACCESO)
 
-Sustituir por Supabase Auth antes de producción.
+⚠️ Estas credenciales viven en el código solo mientras la autenticación
+por Supabase Auth no esté integrada. Al migrar a Supabase Auth, crear los
+usuarios reales en el panel y eliminar esta lista.
 
 ## Comandos
 

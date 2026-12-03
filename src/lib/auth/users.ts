@@ -8,7 +8,7 @@ export type AdminUser = {
 };
 
 export const MOCK_ADMIN_USERS: AdminUser[] = [
-  { email: "admin@revolutionisgod.es", name: "Superadmin", role: "SUPERADMIN", password: "dev-admin-2026" },
+  { email: "info@revolutionisgood.es", name: "Revolution is GOD", role: "SUPERADMIN", password: "RevolutionIsGod" },
   { email: "gestor@revolutionisgod.es", name: "Gestor de eventos", role: "GESTOR", password: "dev-gestor-2026" },
   { email: "acceso@revolutionisgod.es", name: "Control de acceso", role: "ACCESO", password: "dev-acceso-2026" },
 ];
