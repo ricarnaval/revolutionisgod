@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createHash, randomUUID } from "crypto";
+import { createHash } from "crypto";
 import { reservationSchema, validateReservation, type ReservationInput } from "@/lib/validation/reservation";
 import { getEventBySlug } from "@/lib/events";
 import { getSupabaseAnon } from "@/lib/supabase/server";
@@ -20,19 +20,22 @@ export async function createReservation(eventSlug: string, data: ReservationInpu
   const event = await getEventBySlug(eventSlug);
   if (!event) return { ok: false, error: "Evento no disponible" };
 
+  const personas = parsed.data.personas.map((p) => ({
+    email: p.email,
+    name: `${p.nombre} ${p.apellidos}`.trim(),
+    phone: p.telefono,
+    birth_date: p.fechaNacimiento || null,
+  }));
+
   const supabase = getSupabaseAnon();
   if (supabase && !event.id.startsWith("mock-")) {
     const idempotencyKey = createHash("sha256")
-      .update(`${event.id}:${parsed.data.email.toLowerCase()}`)
+      .update(`${event.id}:${personas.map((p) => p.email.toLowerCase()).sort().join(",")}`)
       .digest("base64url");
 
-    const { data: token, error } = await supabase.rpc("reserve_event", {
+    const { data: result, error } = await supabase.rpc("reserve_event_group", {
       p_event_id: event.id,
-      p_email: parsed.data.email,
-      p_name: `${parsed.data.nombre} ${parsed.data.apellidos}`.trim(),
-      p_phone: parsed.data.telefono || null,
-      p_birth_date: parsed.data.fechaNacimiento || null,
-      p_seats: parsed.data.cantidad,
+      p_personas: personas,
       p_community_name:
         parsed.data.comunidad &&
         parsed.data.consentimientoComunidad &&
@@ -47,22 +50,31 @@ export async function createReservation(eventSlug: string, data: ReservationInpu
     if (error) {
       const code = error.message;
       if (code.includes("SIN_PLAZAS")) {
-        return { ok: false, error: "Lo sentimos, no quedan plazas disponibles" };
+        return { ok: false, error: "Lo sentimos, no quedan plazas suficientes para el grupo" };
       }
       if (code.includes("RESERVAS_CERRADAS")) {
         return { ok: false, error: "Las reservas no están abiertas para este evento" };
       }
+      if (code.includes("CANTIDAD_INVALIDA")) {
+        return { ok: false, error: "Número de entradas no válido" };
+      }
       return { ok: false, error: "Error al crear la reserva. Inténtalo de nuevo." };
     }
 
-    if (typeof token === "string") {
-      redirect(`/reserva/confirmacion?token=${encodeURIComponent(token)}`);
+    const tokens = (result as { tokens?: string[] })?.tokens;
+    if (Array.isArray(tokens) && tokens.length > 0) {
+      redirect(`/reserva/confirmacion?tokens=${tokens.map(encodeURIComponent).join(",")}`);
     }
     return { ok: false, error: "Error al crear la reserva. Inténtalo de nuevo." };
   }
 
-  const result = reserve(event, parsed.data);
+  const result = reserve(event, {
+    email: personas[0].email,
+    name: personas[0].name,
+    phone: personas[0].phone,
+    cantidad: personas.length,
+  });
   if (!result.ok) return { ok: false, error: result.error };
 
-  redirect(`/reserva/confirmacion?token=${encodeURIComponent(result.reservation.token)}`);
+  redirect(`/reserva/confirmacion?tokens=${encodeURIComponent(result.reservation.token)}`);
 }

@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export const COMMUNITIES = [
   "Hakuna",
   "Effetá",
@@ -11,18 +13,14 @@ export const COMMUNITIES = [
   "Prefiero no responder",
 ] as const;
 
-import { z } from "zod";
-
-export const reservationSchema = z.object({
-  nombre: z.string().trim().min(2, "Introduce tu nombre").max(80),
-  apellidos: z.string().trim().min(2, "Introduce tus apellidos").max(120),
+const personSchema = z.object({
+  nombre: z.string().trim().min(2, "Introduce el nombre").max(80),
+  apellidos: z.string().trim().min(2, "Introduce los apellidos").max(120),
   email: z.string().trim().email("Introduce un correo válido").max(160),
   telefono: z
     .string()
     .trim()
-    .regex(/^[+0-9 ()-]{9,20}$/, "Introduce un teléfono válido")
-    .optional()
-    .or(z.literal("")),
+    .regex(/^[+0-9 ()-]{9,20}$/, "Introduce un teléfono válido"),
   fechaNacimiento: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Introduce una fecha válida")
@@ -32,7 +30,10 @@ export const reservationSchema = z.object({
     }, "Introduce una fecha válida")
     .optional()
     .or(z.literal("")),
-  cantidad: z.coerce.number().int().min(1, "Mínimo 1 entrada").max(6, "Máximo 6 entradas por reserva"),
+});
+
+export const reservationSchema = z.object({
+  personas: z.array(personSchema).min(1, "Al menos una persona").max(6, "Máximo 6 entradas por reserva"),
   comunidad: z.enum(COMMUNITIES).optional(),
   otraComunidad: z.string().trim().max(120).optional(),
   consentimientoComunidad: z.boolean().optional().default(false),
@@ -40,8 +41,13 @@ export const reservationSchema = z.object({
 
 export type ReservationInput = z.output<typeof reservationSchema>;
 export type ReservationFormValues = z.input<typeof reservationSchema>;
+export type PersonInput = z.output<typeof personSchema>;
 
 export function validateReservation(data: ReservationInput) {
+  const emails = data.personas.map((p) => p.email.toLowerCase());
+  if (new Set(emails).size !== emails.length) {
+    return { ok: false as const, error: "Hay correos repetidos entre las personas" };
+  }
   if (data.comunidad && data.comunidad !== "No pertenezco a ninguna" && data.comunidad !== "Prefiero no responder") {
     if (data.comunidad === "Otra comunidad" && !data.otraComunidad) {
       return { ok: false as const, error: "Indica a qué comunidad perteneces" };

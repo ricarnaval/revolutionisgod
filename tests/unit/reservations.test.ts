@@ -8,23 +8,23 @@ function findTestEvent() {
   return mockEvents.find((e) => e.slug === "noche-de-luz")!;
 }
 
-function validInput() {
-  return {
-    nombre: "Ana",
-    apellidos: "García",
-    email: "ana@example.com",
-    telefono: "600123456",
-    cantidad: 1,
-    comunidad: "Prefiero no responder" as const,
-    consentimientoComunidad: false,
-  };
+function reserveInput(email: string, cantidad = 1) {
+  return { email, name: "Ana García", cantidad };
 }
+
+const validInput = {
+  personas: [
+    { nombre: "Ana", apellidos: "García", email: "ana@example.com", telefono: "600123456" },
+  ],
+  comunidad: "Prefiero no responder" as const,
+  consentimientoComunidad: false,
+};
 
 describe("reservas", () => {
   it("crea una reserva confirmada en evento gratuito", () => {
     const event = mockEvents.find((e) => e.slug === "quedada-park-azul")!;
     const before = event.reserved;
-    const result = reserve(event, { ...validInput(), email: "test-gratis@example.com" });
+    const result = reserve(event, reserveInput("test-gratis@example.com"));
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.reservation.state).toBe("confirmada");
@@ -34,20 +34,14 @@ describe("reservas", () => {
 
   it("crea reserva pendiente de pago en evento de pago", () => {
     const event = findTestEvent();
-    const result = reserve(event, { ...validInput(), email: "test-pago@example.com" });
+    const result = reserve(event, reserveInput("test-pago@example.com"));
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.reservation.state).toBe("pendiente_pago");
   });
 
-  it("rechaza email duplicado en el mismo evento", () => {
-    const event = findTestEvent();
-    const result = reserve(event, { ...validInput(), email: "test-pago@example.com" });
-    expect(result.ok).toBe(false);
-  });
-
   it("rechaza si no hay aforo suficiente", () => {
     const event = mockEvents.find((e) => e.slug === "excursion-sierra")!;
-    const result = reserve(event, { ...validInput(), email: "test-agotado@example.com", cantidad: 5 });
+    const result = reserve(event, reserveInput("test-agotado@example.com", 5));
     expect(result.ok).toBe(false);
   });
 
@@ -55,14 +49,14 @@ describe("reservas", () => {
     const event = mockEvents.find((e) => e.slug === "navidad-solidaria-2026")!;
     const original = event.status;
     event.status = "borrador";
-    const result = reserve(event, { ...validInput(), email: "test-borrador@example.com" });
+    const result = reserve(event, reserveInput("test-borrador@example.com"));
     expect(result.ok).toBe(false);
     event.status = original;
   });
 
   it("recupera la reserva por token", () => {
     const event = mockEvents.find((e) => e.slug === "noche-de-juego")!;
-    const result = reserve(event, { ...validInput(), email: "test-token@example.com" });
+    const result = reserve(event, reserveInput("test-token@example.com"));
     if (result.ok) {
       expect(getReservationByToken(result.reservation.token)?.email).toBe("test-token@example.com");
     }
@@ -72,7 +66,7 @@ describe("reservas", () => {
 describe("check-in", () => {
   it("valida entrada una vez y devuelve NARANJA la segunda", () => {
     const event = mockEvents.find((e) => e.slug === "quedada-park-azul")!;
-    const result = reserve(event, { ...validInput(), email: "test-checkin@example.com", cantidad: 2 });
+    const result = reserve(event, reserveInput("test-checkin@example.com", 2));
     if (!result.ok) throw new Error("reserva fallida");
     const { token, eventSlug } = result.reservation;
 
@@ -85,7 +79,7 @@ describe("check-in", () => {
 
   it("rechaza entradas pendientes de pago", () => {
     const event = findTestEvent();
-    const r = reserve(event, { ...validInput(), email: "test-pendiente@example.com" });
+    const r = reserve(event, reserveInput("test-pendiente@example.com"));
     if (r.ok) {
       expect(checkIn(r.reservation.eventSlug, r.reservation.token).status).toBe("invalid");
       expect(checkIn(r.reservation.eventSlug, r.reservation.token).message).toContain("pago");
@@ -95,7 +89,7 @@ describe("check-in", () => {
   it("rechaza token inexistente y token de otro evento", () => {
     expect(checkIn("noche-de-luz", "token-inexistente-123").status).toBe("invalid");
     const event = mockEvents.find((e) => e.slug === "noche-de-juego")!;
-    const r = reserve(event, { ...validInput(), email: "test-cross@example.com" });
+    const r = reserve(event, reserveInput("test-cross@example.com"));
     if (r.ok) {
       expect(checkIn("noche-de-luz", r.reservation.token).status).toBe("invalid");
     }
@@ -104,15 +98,27 @@ describe("check-in", () => {
 
 describe("validaciones", () => {
   it("acepta un formulario válido sin comunidad", () => {
-    const parsed = reservationSchema.safeParse(validInput());
+    const parsed = reservationSchema.safeParse(validInput);
     expect(parsed.success).toBe(true);
   });
 
+  it("exige nombre, apellidos, correo y teléfono de cada persona", () => {
+    const parsed = reservationSchema.safeParse({
+      personas: [{ nombre: "Ana", apellidos: "García", email: "ana@example.com" }],
+    });
+    expect(parsed.success).toBe(false);
+  });
+
   it("exige consentimiento si se indica comunidad", () => {
-    const check = validateReservation({ ...validInput(), comunidad: "Hakuna" });
+    const check = validateReservation({
+      ...validInput,
+      personas: [{ ...validInput.personas[0] }],
+      comunidad: "Hakuna",
+    });
     expect(check.ok).toBe(false);
     const ok = validateReservation({
-      ...validInput(),
+      ...validInput,
+      personas: [{ ...validInput.personas[0] }],
       comunidad: "Hakuna",
       consentimientoComunidad: true,
     });
@@ -120,13 +126,32 @@ describe("validaciones", () => {
   });
 
   it("exige nombre de comunidad si es Otra comunidad", () => {
-    const check = validateReservation({ ...validInput(), comunidad: "Otra comunidad" });
+    const check = validateReservation({
+      ...validInput,
+      personas: [{ ...validInput.personas[0] }],
+      comunidad: "Otra comunidad",
+    });
     expect(check.ok).toBe(false);
   });
 
-  it("rechaza emails inválidos y cantidad fuera de rango", () => {
-    expect(reservationSchema.safeParse({ ...validInput(), email: "mal" }).success).toBe(false);
-    expect(reservationSchema.safeParse({ ...validInput(), cantidad: 9 }).success).toBe(false);
+  it("rechaza emails repetidos entre personas", () => {
+    const check = validateReservation({
+      ...validInput,
+      personas: [
+        validInput.personas[0],
+        { ...validInput.personas[0] },
+      ],
+    });
+    expect(check.ok).toBe(false);
+  });
+
+  it("rechaza correos inválidos y grupos de más de 6", () => {
+    expect(
+      reservationSchema.safeParse({
+        personas: [{ ...validInput.personas[0], email: "mal" }],
+      }).success,
+    ).toBe(false);
+    expect(reservationSchema.safeParse({ personas: Array(7).fill(validInput.personas[0]) }).success).toBe(false);
   });
 });
 

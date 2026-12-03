@@ -1,7 +1,6 @@
 import { randomBytes, randomUUID } from "crypto";
 import type { MockEvent } from "@/lib/data/mock-events";
 import { mockEvents } from "@/lib/data/mock-events";
-import type { ReservationInput } from "@/lib/validation/reservation";
 
 export type ReservationState =
   | "confirmada"
@@ -70,9 +69,16 @@ export function listReservations(): Reservation[] {
   return [...reservations.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
+export type StoreReservationInput = {
+  email: string;
+  name: string;
+  phone?: string | null;
+  cantidad: number;
+};
+
 export function reserve(
   event: MockEvent,
-  data: ReservationInput,
+  data: StoreReservationInput,
 ): { ok: true; reservation: Reservation } | { ok: false; error: string } {
   if (event.status !== "reservas_abiertas") {
     return { ok: false, error: "Las reservas no están abiertas para este evento" };
@@ -106,7 +112,7 @@ export function reserve(
     eventEndTime: event.endTime,
     location: event.location,
     city: event.city,
-    attendeeName: `${data.nombre} ${data.apellidos}`.trim(),
+    attendeeName: data.name,
     email: data.email,
     cantidad: data.cantidad,
     priceCents: event.priceCents,

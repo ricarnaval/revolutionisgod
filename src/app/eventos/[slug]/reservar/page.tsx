@@ -59,7 +59,7 @@ async function Reservar({ params }: { params: Params }) {
 
           {reservable ? (
             <div className="mt-8 rounded-2xl border border-white/10 bg-navy/40 p-6 sm:p-8">
-              <ReservationForm slug={event.slug} priceLabel={formatPrice(event.priceCents)} />
+              <ReservationForm slug={event.slug} priceCents={event.priceCents} />
             </div>
           ) : (
             <p className="font-marker mt-8 rounded-2xl border border-white/10 bg-plum/20 p-8 text-center text-2xl text-cream/80">

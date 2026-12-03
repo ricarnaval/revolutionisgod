@@ -8,19 +8,31 @@ type Params = Promise<{ token: string }>;
 export async function GET(request: Request, { params }: { params: Params }) {
   const { token } = await params;
   const reservation = await findReservationByToken(token);
-  if (!reservation) {
-    return NextResponse.json({ error: "Entrada no encontrada" }, { status: 404 });
-  }
 
   const origin = new URL(request.url).origin;
+
+  try {
+    if (!reservation) {
+      return NextResponse.redirect(`${origin}/reserva/confirmacion`, 303);
+    }
+  } catch {
+    return NextResponse.json({ error: "Error al generar la entrada" }, { status: 500 });
+  }
+
   const posterUrl = reservation.eventImage?.startsWith("http")
     ? reservation.eventImage
     : `${origin}${reservation.eventImage ?? "/images/event-juegos.svg"}`;
 
-  const [qrDataUrl, pdf] = await Promise.all([
-    QRCode.toDataURL(token, { margin: 1, width: 600, color: { dark: "#0D0819", light: "#FFF8EE" } }),
-    PDFDocument.create(),
-  ]);
+  let qrDataUrl: string;
+  let pdf;
+  try {
+    [qrDataUrl, pdf] = await Promise.all([
+      QRCode.toDataURL(token, { margin: 1, width: 600, color: { dark: "#0D0819", light: "#FFF8EE" } }),
+      PDFDocument.create(),
+    ]);
+  } catch {
+    return NextResponse.json({ error: "Error al generar la entrada" }, { status: 500 });
+  }
 
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -61,8 +73,27 @@ export async function GET(request: Request, { params }: { params: Params }) {
     y -= 26;
   }
 
+  let posterImage;
+  try {
+    const res = await fetch(posterUrl);
+    if (res.ok) {
+      const contentType = res.headers.get("content-type") ?? "";
+      if (contentType.includes("png")) {
+        posterImage = await pdf.embedPng(await res.arrayBuffer());
+      } else if (contentType.includes("jpeg") || contentType.includes("jpg")) {
+        posterImage = await pdf.embedJpg(await res.arrayBuffer());
+      }
+    }
+  } catch {
+    posterImage = undefined;
+  }
+
+  if (posterImage) {
+    page.drawImage(posterImage, { x: 335, y: 60, width: 200, height: 260 });
+  }
+
   const qrImage = await pdf.embedPng(qrDataUrl);
-  page.drawImage(qrImage, { x: 187, y: 330, width: 220, height: 220 });
+  page.drawImage(qrImage, { x: 110, y: 330, width: 220, height: 220 });
 
   page.drawText("Presenta este QR en el acceso", {
     x: 175, y: 305, size: 9.5, font, color: cream,
