@@ -1,4 +1,4 @@
-import { randomBytes } from "crypto";
+import { randomBytes, randomUUID } from "crypto";
 import type { MockEvent } from "@/lib/data/mock-events";
 import { mockEvents } from "@/lib/data/mock-events";
 import type { ReservationInput } from "@/lib/validation/reservation";
