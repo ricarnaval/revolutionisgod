@@ -93,7 +93,7 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
                 </dl>
               </div>
 
-              {reservation.state === "confirmada" && (
+              {reservation.state !== "cancelada" && (
                 <>
                   <Link
                     href={`/entrada/${reservation.token}`}
