@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { reservationSchema, validateReservation, type ReservationInput } from "@/lib/validation/reservation";
 import { getEventBySlug } from "@/lib/events";
 import { getSupabaseAnon } from "@/lib/supabase/server";
