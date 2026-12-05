@@ -6,7 +6,9 @@ import { getSupabaseService } from "@/lib/supabase/server";
 import { mockEvents, formatPrice } from "@/lib/data/mock-events";
 import type { Reservation } from "@/lib/reservations/store";
 
-async function listDbReservations(evento?: string): Promise<Reservation[] | null> {
+async function listDbReservations(
+  evento?: string,
+): Promise<{ reservations: Reservation[]; error?: string } | null> {
   const service = getSupabaseService();
   if (!service) return null;
   let query = service
@@ -15,7 +17,9 @@ async function listDbReservations(evento?: string): Promise<Reservation[] | null
     .order("created_at", { ascending: false });
   if (evento) query = query.eq("events.slug", evento);
   const { data, error } = await query;
-  if (error || !data) return null;
+  if (error || !data) {
+    return { reservations: [], error: error?.message ?? "sin datos" };
+  }
   const rows = data as unknown as Array<{
     id: string;
     seats: number;
@@ -52,9 +56,10 @@ export default async function AdminReservasPage({
   await getSession();
   const { q, evento } = await searchParams;
 
-  let dbList = await listDbReservations(evento);
-  const dbConnected = dbList !== null;
-  let reservations: Reservation[] = dbList ?? listReservations().reverse();
+  let dbResult = await listDbReservations(evento);
+  const dbConnected = dbResult !== null;
+  const dbError = dbResult?.error;
+  let reservations: Reservation[] = dbResult?.reservations ?? listReservations().reverse();
   if (evento) reservations = reservations.filter((r) => r.eventSlug === evento);
   if (q) {
     const needle = q.toLowerCase();
@@ -76,7 +81,7 @@ export default async function AdminReservasPage({
       {!dbConnected && (
         <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-gold">
           {process.env.SUPABASE_SERVICE_ROLE_KEY
-            ? "⚠️ La clave de servicio está configurada pero Supabase la rechaza. Copia de nuevo la Secret key (ojo 👁) de Supabase → API Keys en la variable SUPABASE_SERVICE_ROLE_KEY de Vercel y haz Redeploy."
+            ? `⚠️ Supabase rechazó la consulta. Motivo exacto: ${dbError ?? "desconocido"} — Copia de nuevo la Secret key (ojo 👁) de Supabase → API Keys en SUPABASE_SERVICE_ROLE_KEY de Vercel y haz Redeploy.`
             : "⚠️ La variable SUPABASE_SERVICE_ROLE_KEY NO existe en este deployment de Vercel. Añádela en Settings → Environment Variables y haz Redeploy."}
         </p>
       )}
