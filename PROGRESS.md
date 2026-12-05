@@ -60,10 +60,22 @@
 - [ ] Playwright E2E (reserva completa + escaneo + concurrencia) — diferido hasta instalar navegadores (instalación pesada).
 - [ ] Tests de concurrencia reales requieren Postgres (transacciones) — al conectar Supabase.
 
-## Próximos pasos
-- FASE 9: preparación producción (README completo, GitHub, Vercel, Supabase cloud) — requiere autorización del usuario.
-- Migrar a Supabase (auth real, RLS, transacciones atómicas) — diferido por el usuario.
-- Exportaciones CSV/Excel, listas de espera, reenvío de entradas — al conectar DB.
+## FASE 6-8 ampliada (en Vercel + Supabase) ✅
+- [x] Supabase cloud conectado (gckmndufpktncegwvymb): eventos leídos de BD, reservas vía RPC `reserve_event_group` (grupales, 1 entrada+QR por persona, aforo atómico, idempotencia por envío), check-in vía `check_in_ticket`.
+- [x] Migraciones aplicadas: 0001-0007 (0003 fix RLS recursión, 0004 fix tokens, 0005 grupales, 0006 attendee_id nullable, 0007 token de entrada).
+- [x] Admin: dashboard con datos reales, eventos CRUD (crear/editar/estado sobre BD), reservas leídas de BD con buscador/filtro y **botón Registrar pago** (pendiente→confirmada + registro en payments), exportación CSV (`/api/admin/reservas/csv`).
+- [x] Email de entradas con **Resend** (HTML oscuro/dorado, enlaces + PDF por asistente). Requiere `RESEND_API_KEY` en Vercel; sin ella, se omite silenciosamente.
+- [x] Lista de espera: formulario en eventos agotados (`waitlist`).
+- [x] Credenciales admin reales: info@revolutionisgood.es (SUPERADMIN) + demos gestor/acceso.
+- [x] Entrada digital: cartel + datos de cada asistente + QR + PDF descargable (`/api/entrada/[token]/pdf`, pdf-lib).
+- [x] GitHub: ricarnaval/revolutionisgod; deploy automático Vercel.
+
+## Pendientes
+- Supabase Auth real (la contraseña de admin está en el código; repo privado OK, migrar antes de dar acceso a más gente).
+- Confirmar flujo completo en Vercel con reserva real + escaneo QR con móvil.
+- Aviso legal/privacidad con datos del responsable; rotar sb_secret que pasó por el chat.
+- Playwright E2E (reserva + escaneo + concurrencia); eliminar reservas de prueba antes de publicar.
+- Sustituir imágenes provisionales de Instagram/tarjetas ficticias.
 
 ## Nota
 - El logotipo y la captura de referencia no estaban disponibles en la sesión; diseño construido a partir de la descripción detallada y la paleta.
