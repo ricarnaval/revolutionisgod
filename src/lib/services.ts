@@ -1,0 +1,73 @@
+import { getSupabaseService } from "@/lib/supabase/server";
+
+const FROM = process.env.RESEND_FROM ?? "Revolution is GOD <onboarding@resend.dev>";
+
+type TicketEmail = { token: string; name: string };
+
+export async function sendReservationEmail(
+  email: string,
+  eventName: string,
+  eventDate: string,
+  location: string,
+  tickets: TicketEmail[],
+): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
+
+  try {
+    const { Resend } = await import("resend");
+    const resend = new Resend(apiKey);
+
+    const ticketsHtml = tickets
+      .map(
+        (t) =>
+          `<p style="margin:8px 0"><a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://revolutionisgod.vercel.app"}/entrada/${t.token}" style="color:#b8860b;font-weight:bold">Ver entrada de ${t.name}</a> · <a href="${process.env.NEXT_PUBLIC_SITE_URL ?? "https://revolutionisgod.vercel.app"}/api/entrada/${t.token}/pdf" style="color:#b8860b">Descargar PDF</a></p>`,
+      )
+      .join("");
+
+    await resend.emails.send({
+      from: FROM,
+      to: email,
+      subject: `Tu entrada · ${eventName}`,
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0d0819;color:#fff8ee;padding:24px;border-radius:12px">
+          <p style="font-size:11px;letter-spacing:3px;color:#ffca36;font-weight:bold">REVOLUTION IS GOD</p>
+          <h1 style="font-size:22px;margin:8px 0">¡Ya eres parte de la revolución!</h1>
+          <p><strong>${eventName}</strong></p>
+          <p>${new Date(eventDate + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · ${location}</p>
+          <p style="color:#ffca36;font-weight:bold">Tus entradas (${tickets.length}):</p>
+          ${ticketsHtml}
+          <p style="font-size:12px;color:#9a8fb0;margin-top:20px">Presenta el código QR en el acceso. Entrada personal e intransferible.</p>
+        </div>`,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function registerPayment(reservationId: string, amountCents: number): Promise<boolean> {
+  const service = getSupabaseService();
+  if (!service) return false;
+
+  const { error } = await service
+    .from("payments")
+    .insert({ reservation_id: reservationId, amount_cents: amountCents, state: "pagado", method: "presencial" });
+  if (error) return false;
+
+  const { error: updateError } = await service
+    .from("reservations")
+    .update({ state: "confirmada" })
+    .eq("id", reservationId);
+  return !updateError;
+}
+
+export async function addToWaitlist(eventId: string, email: string): Promise<boolean> {
+  const { getSupabaseAnon } = await import("@/lib/supabase/server");
+  const anon = getSupabaseAnon();
+  if (!anon) return false;
+  const { error } = await anon
+    .from("waitlist")
+    .upsert({ event_id: eventId, email: email.toLowerCase() }, { onConflict: "event_id,email" });
+  return !error;
+}

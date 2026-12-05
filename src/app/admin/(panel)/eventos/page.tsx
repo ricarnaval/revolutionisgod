@@ -1,9 +1,8 @@
-﻿
-export const instant = false;
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Plus, Pencil, Copy, CalendarDays, MapPin, Users } from "lucide-react";
 import { getSession } from "@/lib/auth/actions";
-import { mockEvents } from "@/lib/data/mock-events";
+import { getSupabaseService } from "@/lib/supabase/server";
+import { mockEvents, type MockEvent } from "@/lib/data/mock-events";
 import { availability, formatPrice } from "@/lib/data/mock-events";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -16,8 +15,41 @@ const STATUS_LABELS: Record<string, string> = {
   archivado: "Archivado",
 };
 
+async function listAdminEvents(): Promise<{ events: (MockEvent & { id: string })[]; db: boolean }> {
+  const service = getSupabaseService();
+  if (service) {
+    const { data, error } = await service.from("events").select("*").order("date");
+    if (!error && data) {
+      return {
+        db: true,
+        events: data.map((d) => ({
+          id: String(d.id),
+          slug: String(d.slug),
+          name: String(d.name),
+          category: String(d.category) as MockEvent["category"],
+          description: String(d.description ?? ""),
+          date: String(d.date).slice(0, 10),
+          endDate: d.end_date ? String(d.end_date).slice(0, 10) : undefined,
+          time: String(d.time).slice(0, 5),
+          endTime: d.end_time ? String(d.end_time).slice(0, 5) : undefined,
+          location: String(d.location),
+          city: String(d.city),
+          priceCents: Number(d.price_cents ?? 0),
+          capacity: Number(d.capacity),
+          reserved: Number(d.reserved ?? 0),
+          status: String(d.status) as MockEvent["status"],
+          featured: Boolean(d.featured),
+          image: String(d.image ?? "/images/event-juegos.svg"),
+        })),
+      };
+    }
+  }
+  return { db: false, events: mockEvents.map((e, i) => ({ ...e, id: `mock-${i}` })) };
+}
+
 export default async function AdminEventosPage() {
   await getSession();
+  const { events, db } = await listAdminEvents();
 
   return (
     <div>
@@ -34,6 +66,12 @@ export default async function AdminEventosPage() {
         </Link>
       </div>
 
+      {!db && (
+        <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-gold">
+          ⚠️ Sin conexión a la base de datos: se muestran datos provisionales.
+        </p>
+      )}
+
       <div className="mt-8 overflow-x-auto rounded-2xl border border-white/10 bg-navy/40">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead>
@@ -47,7 +85,7 @@ export default async function AdminEventosPage() {
             </tr>
           </thead>
           <tbody>
-            {mockEvents.map((e) => (
+            {events.map((e) => (
               <tr key={e.slug} className="border-b border-white/5 last:border-0 hover:bg-white/5">
                 <td className="px-5 py-4">
                   <p className="font-semibold text-cream">{e.name}</p>
@@ -107,4 +145,3 @@ export default async function AdminEventosPage() {
     </div>
   );
 }
-

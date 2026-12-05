@@ -63,6 +63,14 @@ export async function createReservation(eventSlug: string, data: ReservationInpu
 
     const tokens = (result as { tokens?: string[] })?.tokens;
     if (Array.isArray(tokens) && tokens.length > 0) {
+      const { sendReservationEmail } = await import("@/lib/services");
+      await sendReservationEmail(
+        personas[0].email,
+        event.name,
+        event.date,
+        `${event.location}, ${event.city}`,
+        tokens.map((t, i) => ({ token: t, name: personas[i]?.name ?? personas[0].name })),
+      );
       redirect(`/reserva/confirmacion?tokens=${tokens.map(encodeURIComponent).join(",")}`);
     }
     return { ok: false, error: "Error al crear la reserva. Inténtalo de nuevo." };

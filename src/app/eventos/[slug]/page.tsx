@@ -15,6 +15,7 @@ import {
 import { Header } from "@/components/landing/header";
 import { Footer } from "@/components/landing/footer";
 import { ShareButtons } from "@/components/events/share-buttons";
+import { WaitlistForm } from "@/components/booking/waitlist-form";
 import { getEventBySlug } from "@/lib/events";
 import { getPublicEvents } from "@/lib/events";
 import { availability, formatPrice } from "@/lib/data/mock-events";
@@ -181,6 +182,11 @@ async function Detail({ params }: { params: Params }) {
                 <p className="font-outfit mt-6 block rounded-full border border-white/20 py-4 text-center font-bold text-cream/50">
                   {avail === "agotado" ? "Entradas agotadas" : "Reservas cerradas"}
                 </p>
+              )}
+              {avail === "agotado" && event.status === "reservas_abiertas" && (
+                <div className="mt-4">
+                  <WaitlistForm slug={event.slug} />
+                </div>
               )}
               <p className="mt-4 text-center text-xs text-cream/50">
                 Sin registro. Solo necesitamos tus datos de contacto.

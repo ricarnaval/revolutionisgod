@@ -5,6 +5,7 @@ import { listReservations } from "@/lib/reservations/store";
 import { getSupabaseService } from "@/lib/supabase/server";
 import { mockEvents, formatPrice } from "@/lib/data/mock-events";
 import type { Reservation } from "@/lib/reservations/store";
+import { PayButton } from "@/components/admin/pay-button";
 
 async function listDbReservations(
   evento?: string,
@@ -116,6 +117,15 @@ export default async function AdminReservasPage({
         </button>
       </form>
 
+      {reservations.length > 0 && (
+        <a
+          href={`/api/admin/reservas/csv${evento ? `?evento=${evento}` : ""}`}
+          className="font-outfit mt-4 inline-flex items-center gap-2 rounded-full border border-gold/60 px-5 py-2.5 text-sm font-bold text-gold hover:bg-gold hover:text-night"
+        >
+          Exportar a CSV
+        </a>
+      )}
+
       <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-navy/40">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
@@ -157,6 +167,7 @@ export default async function AdminReservasPage({
                         ? "Pendiente de pago"
                         : "Cancelada"}
                   </span>
+                  {r.state === "pendiente_pago" && <span className="mt-2 block"><PayButton reservationId={r.id} /></span>}
                 </td>
               </tr>
             ))}

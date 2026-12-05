@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/actions";
+import { getSupabaseService, isSupabaseConfigured } from "@/lib/supabase/server";
 import { mockEvents, type EventCategory, type EventStatus } from "@/lib/data/mock-events";
 
 export type ActionResult = { ok: false; error: string } | { ok: true };
@@ -25,72 +26,142 @@ function slugify(name: string): string {
     .slice(0, 60);
 }
 
+function eventValues(fd: FormData) {
+  const date = String(fd.get("date") ?? "");
+  const endTime = String(fd.get("endTime") ?? "").trim();
+  const endDate = endTime && endTime < "24:00" && date
+    ? (() => {
+        const d = new Date(`${date}T12:00:00`);
+        d.setDate(d.getDate() + 1);
+        return d.toISOString().slice(0, 10);
+      })()
+    : null;
+  return {
+    slug: slugify(String(fd.get("slug") ?? "").trim() || String(fd.get("name") ?? "")),
+    name: String(fd.get("name") ?? "").trim(),
+    category: String(fd.get("category") ?? "Encuentros"),
+    description: String(fd.get("description") ?? ""),
+    date,
+    end_date: endDate,
+    time: String(fd.get("time") ?? "19:00"),
+    end_time: endTime || null,
+    location: String(fd.get("location") ?? ""),
+    city: String(fd.get("city") ?? ""),
+    price_cents: Math.round(Number(fd.get("priceEuros") ?? 0) * 100),
+    capacity: Number(fd.get("capacity") ?? 0),
+    status: String(fd.get("status") ?? "borrador"),
+  };
+}
+
 export async function createEvent(formData: FormData): Promise<ActionResult> {
   const session = await getSession();
   if (!session || (session.role !== "SUPERADMIN" && session.role !== "GESTOR")) {
     return { ok: false, error: "No tienes permisos para crear eventos" };
   }
 
-  const name = String(formData.get("name") ?? "").trim();
-  if (name.length < 3) return { ok: false, error: "El nombre es demasiado corto" };
-
-  const slugInput = String(formData.get("slug") ?? "").trim();
-  const slug = slugify(slugInput || name);
-  if (mockEvents.some((e) => e.slug === slug)) {
-    return { ok: false, error: "Ya existe un evento con ese slug" };
-  }
-
-  const capacity = Number(formData.get("capacity"));
-  if (!Number.isInteger(capacity) || capacity < 1) {
+  const values = eventValues(formData);
+  if (values.name.length < 3) return { ok: false, error: "El nombre es demasiado corto" };
+  if (!Number.isInteger(values.capacity) || values.capacity < 1) {
     return { ok: false, error: "El aforo debe ser un número mayor que 0" };
   }
 
-  const endTime = String(formData.get("endTime") ?? "").trim();
-  const date = String(formData.get("date") ?? "");
-  if (date && endTime && endTime < "24:00") {
-    const endDate = new Date(`${date}T12:00:00`);
-    endDate.setDate(endDate.getDate() + 1);
-    mockEvents.unshift({
-      slug,
-      name,
-      category: (String(formData.get("category")) as EventCategory) ?? "Encuentros",
-      description: String(formData.get("description") ?? ""),
-      date,
-      endDate: endDate.toISOString().slice(0, 10),
-      time: String(formData.get("time") ?? "19:00"),
-      endTime,
-      location: String(formData.get("location") ?? ""),
-      city: String(formData.get("city") ?? ""),
-      priceCents: Math.round(Number(formData.get("priceEuros") ?? 0) * 100),
-      capacity,
-      reserved: 0,
-      status: (String(formData.get("status")) as EventStatus) ?? "borrador",
-      featured: false,
-      image: "/images/event-juegos.svg",
-    });
-  } else {
-    mockEvents.unshift({
-      slug,
-      name,
-      category: (String(formData.get("category")) as EventCategory) ?? "Encuentros",
-      description: String(formData.get("description") ?? ""),
-      date,
-      time: String(formData.get("time") ?? "19:00"),
-      location: String(formData.get("location") ?? ""),
-      city: String(formData.get("city") ?? ""),
-      priceCents: Math.round(Number(formData.get("priceEuros") ?? 0) * 100),
-      capacity,
-      reserved: 0,
-      status: (String(formData.get("status")) as EventStatus) ?? "borrador",
-      featured: false,
-      image: "/images/event-juegos.svg",
-    });
+  const service = getSupabaseService();
+  if (service) {
+    const { error } = await service.from("events").insert({ ...values, image: "/images/event-juegos.svg" });
+    if (error) {
+      if (error.message.includes("duplicate key")) {
+        return { ok: false, error: "Ya existe un evento con ese slug" };
+      }
+      return { ok: false, error: `Error al crear en la base de datos: ${error.message}` };
+    }
+    revalidatePath("/admin/eventos");
+    revalidatePath("/eventos");
+    revalidatePath("/");
+    redirect("/admin/eventos");
   }
 
+  if (mockEvents.some((e) => e.slug === values.slug)) {
+    return { ok: false, error: "Ya existe un evento con ese slug" };
+  }
+  mockEvents.unshift({
+    slug: values.slug,
+    name: values.name,
+    category: values.category as EventCategory,
+    description: values.description,
+    date: values.date,
+    endDate: values.end_date ?? undefined,
+    time: values.time,
+    endTime: values.end_time ?? undefined,
+    location: values.location,
+    city: values.city,
+    priceCents: values.price_cents,
+    capacity: values.capacity,
+    reserved: 0,
+    status: values.status as EventStatus,
+    featured: false,
+    image: "/images/event-juegos.svg",
+  });
   revalidatePath("/admin/eventos");
   revalidatePath("/eventos");
   revalidatePath("/");
   redirect("/admin/eventos");
+}
+
+export async function updateEvent(eventId: string, formData: FormData): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session || (session.role !== "SUPERADMIN" && session.role !== "GESTOR")) {
+    return { ok: false, error: "No tienes permisos para editar eventos" };
+  }
+
+  const values = eventValues(formData);
+  if (values.name.length < 3) return { ok: false, error: "El nombre es demasiado corto" };
+  if (!Number.isInteger(values.capacity) || values.capacity < 1) {
+    return { ok: false, error: "El aforo debe ser un número mayor que 0" };
+  }
+  if (values.status !== "cancelado") {
+    const service = getSupabaseService();
+    if (service && isSupabaseConfigured()) {
+      const { data } = await service.from("events").select("reserved").eq("id", eventId).maybeSingle();
+      if (data && Number(data.reserved) > values.capacity) {
+        return {
+          ok: false,
+          error: `Hay ${data.reserved} reservas confirmadas y el aforo indicado es menor. Resuelve el conflicto primero.`,
+        };
+      }
+    }
+  }
+
+  const service = getSupabaseService();
+  if (service && !eventId.startsWith("mock-")) {
+    const { error } = await service.from("events").update(values).eq("id", eventId);
+    if (error) return { ok: false, error: `Error al guardar: ${error.message}` };
+    revalidatePath("/admin/eventos");
+    revalidatePath("/eventos");
+    revalidatePath("/");
+    revalidatePath(`/eventos/${values.slug}`);
+    redirect("/admin/eventos");
+  }
+
+  const mock = mockEvents.find((e) => e.slug === eventId);
+  if (mock) {
+    Object.assign(mock, {
+      name: values.name,
+      category: values.category as EventCategory,
+      description: values.description,
+      date: values.date,
+      time: values.time,
+      location: values.location,
+      city: values.city,
+      priceCents: values.price_cents,
+      capacity: values.capacity,
+      status: values.status as EventStatus,
+    });
+    revalidatePath("/admin/eventos");
+    revalidatePath("/eventos");
+    revalidatePath("/");
+    redirect("/admin/eventos");
+  }
+  return { ok: false, error: "Evento no encontrado" };
 }
 
 export async function updateEventStatus(slug: string, status: EventStatus): Promise<ActionResult> {
@@ -101,14 +172,56 @@ export async function updateEventStatus(slug: string, status: EventStatus): Prom
   if (!VALID_STATUSES.includes(status)) {
     return { ok: false, error: "Estado no permitido" };
   }
-  const event = mockEvents.find((e) => e.slug === slug);
-  if (!event) return { ok: false, error: "Evento no encontrado" };
-  if (status !== "cancelado" && event.reserved > event.capacity) {
+
+  const service = getSupabaseService();
+  if (service && !slug.startsWith("mock-")) {
+    const { error } = await service.from("events").update({ status }).eq("slug", slug);
+    if (error) return { ok: false, error: `Error al actualizar: ${error.message}` };
+    revalidatePath("/admin/eventos");
+    revalidatePath("/eventos");
+    revalidatePath("/");
+    return { ok: true };
+  }
+
+  const mock = mockEvents.find((e) => e.slug === slug);
+  if (!mock) return { ok: false, error: "Evento no encontrado" };
+  if (status !== "cancelado" && mock.reserved > mock.capacity) {
     return { ok: false, error: "Hay más reservas confirmadas que aforo. Resuelve el conflicto primero." };
   }
-  event.status = status;
+  mock.status = status;
   revalidatePath("/admin/eventos");
   revalidatePath("/eventos");
   revalidatePath("/");
+  return { ok: true };
+}
+
+export async function confirmPayment(reservationId: string): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session || (session.role !== "SUPERADMIN" && session.role !== "GESTOR")) {
+    return { ok: false, error: "No tienes permisos para registrar pagos" };
+  }
+
+  const service = getSupabaseService();
+  if (!service) return { ok: false, error: "Base de datos no conectada" };
+
+  const { data, error } = await service
+    .from("reservations")
+    .update({ state: "confirmada" })
+    .eq("id", reservationId)
+    .eq("state", "pendiente_pago")
+    .select("id,seats,events(price_cents)")
+    .maybeSingle();
+  if (error || !data) return { ok: false, error: "No se pudo confirmar el pago" };
+
+  const priceCents = Number((data as { events?: { price_cents?: number } }).events?.price_cents ?? 0);
+  await service.from("payments").insert({
+    reservation_id: reservationId,
+    amount_cents: priceCents * data.seats,
+    state: "pagado",
+    method: "presencial",
+  });
+
+  revalidatePath("/admin/reservas");
+  revalidatePath("/admin");
   return { ok: true };
 }
