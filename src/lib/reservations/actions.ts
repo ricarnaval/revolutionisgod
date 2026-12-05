@@ -30,7 +30,7 @@ export async function createReservation(eventSlug: string, data: ReservationInpu
   const supabase = getSupabaseAnon();
   if (supabase && !event.id.startsWith("mock-")) {
     const idempotencyKey = createHash("sha256")
-      .update(`${event.id}:${personas.map((p) => p.email.toLowerCase()).sort().join(",")}`)
+      .update(randomUUID())
       .digest("base64url");
 
     const { data: result, error } = await supabase.rpc("reserve_event_group", {
