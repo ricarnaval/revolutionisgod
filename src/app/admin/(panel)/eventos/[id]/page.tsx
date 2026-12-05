@@ -65,7 +65,7 @@ export default async function AdminEditarEventoPage({ params }: { params: Params
 
       <div className="mt-6 rounded-2xl border border-white/10 bg-navy/40 p-6">
         <EventForm
-          action={(fd: FormData) => updateEvent(event.id, fd)}
+          action={updateEvent.bind(null, event.id)}
           categories={CATEGORIES}
           initial={{
             name: event.name,
