@@ -28,7 +28,8 @@ async function listDbReservations(
     attendees: { name: string; email: string };
     events: { name: string; slug: string; price_cents: number };
   }>;
-  return rows
+  return {
+    reservations: rows
     .filter((r) => r.attendees && r.events)
     .map((r) => ({
       id: r.id,
@@ -45,7 +46,8 @@ async function listDbReservations(
       priceCents: r.events.price_cents,
       state: (r.state === "confirmada" ? "confirmada" : r.state === "pendiente_pago" ? "pendiente_pago" : "cancelada") as Reservation["state"],
       createdAt: r.created_at,
-    }));
+    })),
+  };
 }
 
 export default async function AdminReservasPage({
