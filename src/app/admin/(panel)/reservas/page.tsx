@@ -52,9 +52,9 @@ export default async function AdminReservasPage({
   await getSession();
   const { q, evento } = await searchParams;
 
-  let reservations = await listDbReservations(evento);
-  const dbConnected = reservations !== null;
-  if (!dbConnected) reservations = listReservations().reverse();
+  let dbList = await listDbReservations(evento);
+  const dbConnected = dbList !== null;
+  const reservations: Reservation[] = dbList ?? listReservations().reverse();
   if (evento) reservations = reservations.filter((r) => r.eventSlug === evento);
   if (q) {
     const needle = q.toLowerCase();
