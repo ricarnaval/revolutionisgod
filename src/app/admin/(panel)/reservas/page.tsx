@@ -78,15 +78,15 @@ export default async function AdminReservasPage({
     <div>
       <h1 className="font-outfit text-3xl font-bold text-cream">Reservas</h1>
       <p className="mt-1 text-sm text-cream/60">
-        {reservations.length} reserva{reservations.length === 1 ? "" : "s"} · BD: {dbConnected ? "conectada" : "no conectada"}
-        {dbError ? ` · Error: ${dbError}` : ""}
+        {reservations.length} reserva{reservations.length === 1 ? "" : "s"} ï¿½ BD: {dbConnected ? "conectada" : "no conectada"}
+        {dbError ? ` ï¿½ Error: ${dbError}` : ""}
       </p>
 
       {!dbConnected && (
         <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-gold">
           {process.env.SUPABASE_SERVICE_ROLE_KEY
-            ? `?? Supabase rechazó la consulta. Motivo exacto: ${dbError ?? "desconocido"} — Copia de nuevo la Secret key (ojo ??) de Supabase ? API Keys en SUPABASE_SERVICE_ROLE_KEY de Vercel y haz Redeploy.`
-            : "?? La variable SUPABASE_SERVICE_ROLE_KEY NO existe en este deployment de Vercel. Añádela en Settings ? Environment Variables y haz Redeploy."}
+            ? `?? Supabase rechazï¿½ la consulta. Motivo exacto: ${dbError ?? "desconocido"} ï¿½ Copia de nuevo la Secret key (ojo ??) de Supabase ? API Keys en SUPABASE_SERVICE_ROLE_KEY de Vercel y haz Redeploy.`
+            : "?? La variable SUPABASE_SERVICE_ROLE_KEY NO existe en este deployment de Vercel. Aï¿½ï¿½dela en Settings ? Environment Variables y haz Redeploy."}
         </p>
       )}
 
@@ -94,7 +94,7 @@ export default async function AdminReservasPage({
         <input
           name="q"
           defaultValue={q}
-          placeholder="Buscar por nombre, correo o nº de reserva"
+          placeholder="Buscar por nombre, correo o nï¿½ de reserva"
           aria-label="Buscar reservas"
           className="min-w-72 flex-1 rounded-xl border border-white/15 bg-night/60 px-4 py-2.5 text-sm text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none"
         />
@@ -130,7 +130,7 @@ export default async function AdminReservasPage({
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-cream/50">
-              <th className="px-5 py-4 font-semibold">Nº</th>
+              <th className="px-5 py-4 font-semibold">Nï¿½</th>
               <th className="px-5 py-4 font-semibold">Asistente</th>
               <th className="px-5 py-4 font-semibold">Evento</th>
               <th className="px-5 py-4 font-semibold">Entradas</th>
