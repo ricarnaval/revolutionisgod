@@ -13,7 +13,7 @@ async function listDbReservations(
   if (!service) return null;
   let query = service
     .from("reservations")
-    .select("id, seats, state, created_at, attendees(name,email), events(name,slug), events(price_cents)")
+    .select("id, seats, state, created_at, attendees(name,email), events(name,slug,price_cents)")
     .order("created_at", { ascending: false });
   if (evento) query = query.eq("events.slug", evento);
   const { data, error } = await query;
