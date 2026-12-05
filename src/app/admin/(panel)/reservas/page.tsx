@@ -75,9 +75,9 @@ export default async function AdminReservasPage({
 
       {!dbConnected && (
         <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-gold">
-          ⚠️ No se ha podido leer la base de datos desde este servidor. Se muestran solo reservas de
-          memoria (vacío tras reinicios). Revisa la variable <code>SUPABASE_SERVICE_ROLE_KEY</code> en
-          Vercel y haz Redeploy.
+          {process.env.SUPABASE_SERVICE_ROLE_KEY
+            ? "⚠️ La clave de servicio está configurada pero Supabase la rechaza. Copia de nuevo la Secret key (ojo 👁) de Supabase → API Keys en la variable SUPABASE_SERVICE_ROLE_KEY de Vercel y haz Redeploy."
+            : "⚠️ La variable SUPABASE_SERVICE_ROLE_KEY NO existe en este deployment de Vercel. Añádela en Settings → Environment Variables y haz Redeploy."}
         </p>
       )}
 
