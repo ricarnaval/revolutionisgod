@@ -53,7 +53,8 @@ export default async function AdminReservasPage({
   const { q, evento } = await searchParams;
 
   let reservations = await listDbReservations(evento);
-  if (!reservations) reservations = listReservations().reverse();
+  const dbConnected = reservations !== null;
+  if (!dbConnected) reservations = listReservations().reverse();
   if (evento) reservations = reservations.filter((r) => r.eventSlug === evento);
   if (q) {
     const needle = q.toLowerCase();
@@ -71,6 +72,14 @@ export default async function AdminReservasPage({
       <p className="mt-1 text-sm text-cream/60">
         {reservations.length} reserva{reservations.length === 1 ? "" : "s"}
       </p>
+
+      {!dbConnected && (
+        <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-gold">
+          ⚠️ No se ha podido leer la base de datos desde este servidor. Se muestran solo reservas de
+          memoria (vacío tras reinicios). Revisa la variable <code>SUPABASE_SERVICE_ROLE_KEY</code> en
+          Vercel y haz Redeploy.
+        </p>
+      )}
 
       <form className="mt-6 flex flex-wrap gap-3" role="search">
         <input
