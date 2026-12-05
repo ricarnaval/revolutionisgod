@@ -77,7 +77,8 @@ export default async function AdminReservasPage({
     <div>
       <h1 className="font-outfit text-3xl font-bold text-cream">Reservas</h1>
       <p className="mt-1 text-sm text-cream/60">
-        {reservations.length} reserva{reservations.length === 1 ? "" : "s"}
+        {reservations.length} reserva{reservations.length === 1 ? "" : "s"} · BD: {dbConnected ? "conectada" : "no conectada"}
+        {dbError ? ` · Error: ${dbError}` : ""}
       </p>
 
       {!dbConnected && (
