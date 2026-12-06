@@ -34,9 +34,14 @@ const personSchema = z.object({
 
 export const reservationSchema = z.object({
   personas: z.array(personSchema).min(1, "Al menos una persona").max(6, "Máximo 6 entradas por reserva"),
+  contactoEmail: z.enum(["si", "no"], {
+    message: "Indica si quieres recibir mensajes por correo electrónico",
+  }),
   comunidad: z.enum(COMMUNITIES).optional(),
   otraComunidad: z.string().trim().max(120).optional(),
-  consentimientoComunidad: z.boolean().optional().default(false),
+  consentimientoComunidad: z.literal(true, {
+    message: "Debes aceptar el consentimiento de datos para continuar",
+  }),
 });
 
 export type ReservationInput = z.output<typeof reservationSchema>;
@@ -51,12 +56,6 @@ export function validateReservation(data: ReservationInput) {
   if (data.comunidad && data.comunidad !== "No pertenezco a ninguna" && data.comunidad !== "Prefiero no responder") {
     if (data.comunidad === "Otra comunidad" && !data.otraComunidad) {
       return { ok: false as const, error: "Indica a qué comunidad perteneces" };
-    }
-    if (!data.consentimientoComunidad) {
-      return {
-        ok: false as const,
-        error: "Necesitamos tu consentimiento explícito para guardar la información de tu comunidad",
-      };
     }
   }
   return { ok: true as const };

@@ -1,6 +1,6 @@
 import { getSupabaseService } from "@/lib/supabase/server";
 
-const FROM = process.env.RESEND_FROM ?? "Revolution is GOD <onboarding@resend.dev>";
+const FROM = process.env.RESEND_FROM ?? "Revolution is GOD <info@revolutionisgood.es>";
 
 type TicketEmail = { token: string; name: string };
 

@@ -16,8 +16,9 @@ const validInput = {
   personas: [
     { nombre: "Ana", apellidos: "García", email: "ana@example.com", telefono: "600123456" },
   ],
+  contactoEmail: "no" as const,
   comunidad: "Prefiero no responder" as const,
-  consentimientoComunidad: false,
+  consentimientoComunidad: true as const,
 };
 
 describe("reservas", () => {
@@ -109,20 +110,20 @@ describe("validaciones", () => {
     expect(parsed.success).toBe(false);
   });
 
-  it("exige consentimiento si se indica comunidad", () => {
-    const check = validateReservation({
+  it("exige respuesta al consentimiento de contacto por email", () => {
+    const parsed = reservationSchema.safeParse({
       ...validInput,
-      personas: [{ ...validInput.personas[0] }],
-      comunidad: "Hakuna",
-    });
-    expect(check.ok).toBe(false);
-    const ok = validateReservation({
+      contactoEmail: undefined,
+    } as never);
+    expect(parsed.success).toBe(false);
+  });
+
+  it("exige aceptar el consentimiento de datos (sí obligatorio)", () => {
+    const parsed = reservationSchema.safeParse({
       ...validInput,
-      personas: [{ ...validInput.personas[0] }],
-      comunidad: "Hakuna",
-      consentimientoComunidad: true,
-    });
-    expect(ok.ok).toBe(true);
+      consentimientoComunidad: false,
+    } as never);
+    expect(parsed.success).toBe(false);
   });
 
   it("exige nombre de comunidad si es Otra comunidad", () => {

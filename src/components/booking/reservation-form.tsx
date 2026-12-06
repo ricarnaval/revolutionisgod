@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Plus, Trash2, ShieldCheck, Users } from "lucide-react";
+import { Loader2, Plus, Trash2, ShieldCheck, Users, AlertTriangle } from "lucide-react";
 import { createReservation } from "@/lib/reservations/actions";
 import {
   reservationSchema,
@@ -20,6 +20,7 @@ const errorP = "mt-1.5 text-sm text-red-300";
 
 export function ReservationForm({ slug, priceCents }: { slug: string; priceCents: number }) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showCashWarning, setShowCashWarning] = useState(false);
   const {
     register,
     control,
@@ -28,7 +29,7 @@ export function ReservationForm({ slug, priceCents }: { slug: string; priceCents
     formState: { errors, isSubmitting },
   } = useForm<ReservationFormValues, unknown, Parameters<typeof createReservation>[1]>({
     resolver: zodResolver(reservationSchema),
-    defaultValues: { personas: [{}] },
+    defaultValues: { personas: [{}], contactoEmail: undefined },
   });
 
   const { fields, append, remove } = useFieldArray({ control, name: "personas" });
@@ -44,8 +45,16 @@ export function ReservationForm({ slug, priceCents }: { slug: string; priceCents
     if (!result.ok) setServerError(result.error);
   };
 
+  const handleSubmitWithWarning = handleSubmit((data) => {
+    if (total > 0) {
+      setShowCashWarning(true);
+    } else {
+      void onSubmit(data);
+    }
+  });
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={handleSubmitWithWarning} className="flex flex-col gap-5" noValidate>
       <p className="font-outfit inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-4 py-2.5 text-sm font-semibold text-gold">
         <Users size={17} aria-hidden />
         Datos de cada asistente. Teléfono y correo son obligatorios para cada persona.
@@ -72,14 +81,14 @@ export function ReservationForm({ slug, priceCents }: { slug: string; priceCents
               )}
             </div>
             <div>
-              <label htmlFor={`email-${index}`} className={label}>Correo electrónico</label>
+              <label htmlFor={`email-${index}`} className={label}>Correo electrónico (obligatorio)</label>
               <input id={`email-${index}`} type="email" {...register(`personas.${index}.email`)} className={input} autoComplete="email" />
               {errors.personas?.[index]?.email && (
                 <p className={errorP} role="alert">{errors.personas[index]?.email?.message}</p>
               )}
             </div>
             <div>
-              <label htmlFor={`telefono-${index}`} className={label}>Teléfono</label>
+              <label htmlFor={`telefono-${index}`} className={label}>Teléfono (obligatorio)</label>
               <input id={`telefono-${index}`} type="tel" {...register(`personas.${index}.telefono`)} className={input} autoComplete="tel" />
               {errors.personas?.[index]?.telefono && (
                 <p className={errorP} role="alert">{errors.personas[index]?.telefono?.message}</p>
@@ -123,34 +132,62 @@ export function ReservationForm({ slug, priceCents }: { slug: string; priceCents
       )}
 
       <div className="rounded-2xl border border-white/10 bg-plum/15 p-5">
-        <label htmlFor="comunidad" className={label}>
-          Tu comunidad cristiana <span className="text-cream/50">(completamente opcional)</span>
-        </label>
-        <select id="comunidad" {...register("comunidad")} className={input}>
-          {COMMUNITIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
-        {isOtra && (
-          <div className="mt-4">
-            <label htmlFor="otraComunidad" className={label}>¿A qué comunidad perteneces?</label>
-            <input id="otraComunidad" {...register("otraComunidad")} className={input} />
-          </div>
-        )}
-        {needsConsent && (
-          <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-cream/75">
-            <input
-              type="checkbox"
-              {...register("consentimientoComunidad")}
-              className="mt-1 h-5 w-5 accent-[#FFCA36]"
-            />
-            <span>
-              Consiento de forma explícita y voluntaria que Revolution is GOD guarde esta información
-              para organizarse por comunidades. Puedo retirar este consentimiento en cualquier momento.
-              No es necesario para reservar.
-            </span>
+        <p className={label}>
+          ¿Quieres que te enviemos mensajes por correo electrónico? <span className="text-gold">(obligatorio)</span>
+        </p>
+        <div className="flex gap-6">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-cream/85">
+            <input type="radio" value="si" {...register("contactoEmail")} className="h-4 w-4 accent-[#FFCA36]" />
+            Sí
           </label>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-cream/85">
+            <input type="radio" value="no" {...register("contactoEmail")} className="h-4 w-4 accent-[#FFCA36]" />
+            No
+          </label>
+        </div>
+        {errors.contactoEmail && (
+          <p className={errorP} role="alert">{errors.contactoEmail.message}</p>
         )}
+
+        <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm text-cream/75">
+          <input
+            type="checkbox"
+            {...register("consentimientoComunidad")}
+            className="mt-1 h-5 w-5 accent-[#FFCA36]"
+          />
+          <span>
+            <strong className="text-cream">Consentimiento de datos (obligatorio):</strong> consiento que
+            Revolution is GOD trate mis datos personales (nombre, correo y teléfono) para gestionar la
+            reserva y la comunicación del evento. Puedo retirar este consentimiento en cualquier momento
+            escribiendo a info@revolutionisgood.es.
+          </span>
+        </label>
+        {errors.consentimientoComunidad && (
+          <p className={errorP} role="alert">{errors.consentimientoComunidad.message}</p>
+        )}
+
+        <div className="mt-5">
+          <label htmlFor="comunidad" className={label}>
+            Tu comunidad cristiana <span className="text-cream/50">(completamente opcional)</span>
+          </label>
+          <select id="comunidad" {...register("comunidad")} className={input}>
+            {COMMUNITIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          {isOtra && (
+            <div className="mt-4">
+              <label htmlFor="otraComunidad" className={label}>¿A qué comunidad perteneces?</label>
+              <input id="otraComunidad" {...register("otraComunidad")} className={input} />
+            </div>
+          )}
+          {needsConsent && (
+            <p className="mt-3 text-xs text-cream/50">
+              La información de comunidad se guarda por separado, con acceso restringido, y no es
+              necesaria para reservar.
+            </p>
+          )}
+        </div>
       </div>
 
       {total > 0 && (
@@ -184,6 +221,46 @@ export function ReservationForm({ slug, priceCents }: { slug: string; priceCents
         <ShieldCheck size={15} className="text-gold" aria-hidden />
         Sin registro. Solo usamos tus datos para gestionar las entradas.
       </p>
+
+      {showCashWarning && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="cash-warning-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-night/90 p-4 backdrop-blur-sm"
+        >
+          <div className="max-w-md rounded-2xl border-2 border-gold bg-plum p-6 text-center shadow-2xl">
+            <AlertTriangle size={44} className="mx-auto text-gold" aria-hidden />
+            <h2 id="cash-warning-title" className="font-marker mt-4 text-2xl text-gold">
+              ¡OJO!
+            </h2>
+            <p className="mt-3 text-cream/90">
+              El pago es <strong className="text-gold">presencial y solo en efectivo</strong>. Se abonará
+              en la puerta del evento ({(total / 100).toFixed(2).replace(".", ",")} €) y tu entrada se
+              activará al confirmar el pago.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCashWarning(false);
+                  void handleSubmit(onSubmit)();
+                }}
+                className="font-outfit flex-1 rounded-full bg-gold py-3 font-bold text-night"
+              >
+                Entendido, reservar
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCashWarning(false)}
+                className="font-outfit flex-1 rounded-full border border-white/25 py-3 font-semibold text-cream/80 hover:border-gold hover:text-gold"
+              >
+                Volver
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

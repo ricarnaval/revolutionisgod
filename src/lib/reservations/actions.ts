@@ -45,6 +45,7 @@ export async function createReservation(eventSlug: string, data: ReservationInpu
           : null,
       p_consent: parsed.data.consentimientoComunidad ?? false,
       p_idempotency_key: idempotencyKey,
+      p_email_consent: parsed.data.contactoEmail === "si",
     });
 
     if (error) {

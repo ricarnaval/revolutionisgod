@@ -45,7 +45,7 @@ export function Footer() {
           </h3>
           <ul className="flex flex-col gap-2 text-sm text-cream/70">
             <li className="inline-flex items-center gap-2">
-              <Mail size={15} aria-hidden /> hola@revolutionisgod.es
+              <Mail size={15} aria-hidden /> info@revolutionisgood.es
             </li>
             <li className="inline-flex items-center gap-2">
               <InstagramIcon size={15} aria-hidden /> @revolutionisgod
