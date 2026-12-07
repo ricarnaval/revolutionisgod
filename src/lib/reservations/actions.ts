@@ -71,6 +71,7 @@ export async function createReservation(eventSlug: string, data: ReservationInpu
         event.date,
         `${event.location}, ${event.city}`,
         tokens.map((t, i) => ({ token: t, name: personas[i]?.name ?? personas[0].name })),
+        event.priceCents > 0,
       );
       redirect(`/reserva/confirmacion?tokens=${tokens.map(encodeURIComponent).join(",")}`);
     }

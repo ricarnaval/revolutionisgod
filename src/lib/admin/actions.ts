@@ -225,3 +225,75 @@ export async function confirmPayment(reservationId: string): Promise<ActionResul
   revalidatePath("/admin");
   return { ok: true };
 }
+
+export async function cancelReservation(
+  reservationId: string,
+  notifyByEmail: boolean,
+): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session || (session.role !== "SUPERADMIN" && session.role !== "GESTOR")) {
+    return { ok: false, error: "No tienes permisos para cancelar reservas" };
+  }
+
+  const service = getSupabaseService();
+  if (!service) return { ok: false, error: "Base de datos no conectada" };
+
+  const { data, error } = await service
+    .from("reservations")
+    .select("id, state, seats, attendees(name,email), events(name,date)")
+    .eq("id", reservationId)
+    .maybeSingle();
+  if (error || !data) return { ok: false, error: "Reserva no encontrada" };
+
+  const row = data as unknown as {
+    id: string;
+    state: string;
+    seats: number;
+    attendees: { name: string; email: string } | null;
+    events: { name: string; date: string } | null;
+  };
+  if (row.state === "cancelada") {
+    return { ok: false, error: "La reserva ya estaba cancelada" };
+  }
+
+  const { error: updateError } = await service
+    .from("reservations")
+    .update({ state: "cancelada" })
+    .eq("id", reservationId);
+  if (updateError) return { ok: false, error: "No se pudo cancelar la reserva" };
+
+  // Libera el aforo ocupado por la reserva cancelada
+  const { data: eventData } = await service
+    .from("reservations")
+    .select("event_id")
+    .eq("id", reservationId)
+    .maybeSingle();
+  if (eventData) {
+    const { data: ev } = await service
+      .from("events")
+      .select("id, reserved")
+      .eq("id", (eventData as { event_id: string }).event_id)
+      .maybeSingle();
+    if (ev) {
+      await service
+        .from("events")
+        .update({ reserved: Math.max(0, Number((ev as { reserved: number }).reserved) - row.seats) })
+        .eq("id", (ev as { id: string }).id);
+    }
+  }
+
+  if (notifyByEmail && row.attendees && row.events) {
+    const { sendCancellationEmail } = await import("@/lib/services");
+    await sendCancellationEmail(
+      row.attendees.email,
+      row.attendees.name,
+      row.events.name,
+      row.events.date,
+    );
+  }
+
+  revalidatePath("/admin/reservas");
+  revalidatePath("/admin");
+  revalidatePath("/eventos");
+  return { ok: true };
+}

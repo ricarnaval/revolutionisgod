@@ -10,6 +10,7 @@ export async function sendReservationEmail(
   eventDate: string,
   location: string,
   tickets: TicketEmail[],
+  paid = false,
 ): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
@@ -35,6 +36,7 @@ export async function sendReservationEmail(
           <h1 style="font-size:22px;margin:8px 0">¡Ya eres parte de la revolución!</h1>
           <p><strong>${eventName}</strong></p>
           <p>${new Date(eventDate + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · ${location}</p>
+          ${paid ? `<div style="background:#ffca36;color:#0d0819;padding:14px 16px;border-radius:10px;margin:16px 0;font-weight:bold;text-align:center">⚠️ PENDIENTE DE PAGO: debes pagar en taquilla y SOLO en metálico.</div>` : ""}
           <p style="color:#ffca36;font-weight:bold">Tus entradas (${tickets.length}):</p>
           ${ticketsHtml}
           <p style="font-size:12px;color:#9a8fb0;margin-top:20px">Presenta el código QR en el acceso. Entrada personal e intransferible.</p>
@@ -70,4 +72,38 @@ export async function addToWaitlist(eventId: string, email: string): Promise<boo
     .from("waitlist")
     .upsert({ event_id: eventId, email: email.toLowerCase() }, { onConflict: "event_id,email" });
   return !error;
+}
+
+async function sendViaResend(to: string, subject: string, html: string): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
+  try {
+    const { Resend } = await import("resend");
+    const resend = new Resend(apiKey);
+    await resend.emails.send({ from: FROM, to, subject, html });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function sendCancellationEmail(
+  email: string,
+  name: string,
+  eventName: string,
+  eventDate: string,
+): Promise<boolean> {
+  return sendViaResend(
+    email,
+    `Reserva cancelada · ${eventName}`,
+    `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0d0819;color:#fff8ee;padding:24px;border-radius:12px">
+      <p style="font-size:11px;letter-spacing:3px;color:#ffca36;font-weight:bold">REVOLUTION IS GOD</p>
+      <h1 style="font-size:22px;margin:8px 0">Tu reserva ha sido cancelada</h1>
+      <p>Hola ${name},</p>
+      <p>La reserva para <strong>${eventName}</strong> (${new Date(eventDate + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}) ha sido cancelada por el equipo de la comunidad.</p>
+      <p style="color:#ffca36">Las plazas quedan liberadas. Si crees que es un error, escríbenos a info@revolutionisgood.es.</p>
+      <p style="font-size:12px;color:#9a8fb0;margin-top:20px">Nos vemos en la próxima. Revolution is GOD.</p>
+    </div>`,
+  );
 }
