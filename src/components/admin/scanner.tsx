@@ -2,19 +2,21 @@
 
 import { useCallback, useRef, useState } from "react";
 import { BrowserQRCodeReader } from "@zxing/browser";
-import { Camera, CameraOff, Loader2, Keyboard } from "lucide-react";
-import { scanTicket, type ScanResult } from "@/lib/admin/scan-actions";
+import { Camera, CameraOff, Loader2, Keyboard, CreditCard } from "lucide-react";
+import { scanTicket, confirmPaymentAtDoor, type ScanResult } from "@/lib/admin/scan-actions";
 
 const RESULT_STYLES: Record<string, string> = {
   valid: "border-green-500 bg-green-500/15 text-green-200",
   used: "border-orange-500 bg-orange-500/15 text-orange-200",
   invalid: "border-red-500 bg-red-500/15 text-red-200",
+  pendiente_pago: "border-gold bg-gold/15 text-gold",
 };
 
 const RESULT_LABELS: Record<string, string> = {
   valid: "VERDE · Acceso autorizado",
   used: "NARANJA · Entrada ya utilizada",
   invalid: "ROJO · Entrada no válida",
+  pendiente_pago: "PENDIENTE DE PAGO · Cobrar en taquilla",
 };
 
 export function Scanner({ events }: { events: { slug: string; name: string }[] }) {
@@ -22,6 +24,7 @@ export function Scanner({ events }: { events: { slug: string; name: string }[] }
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [scannedToken, setScannedToken] = useState<string | null>(null);
   const [manual, setManual] = useState("");
   const [history, setHistory] = useState<ScanResult[]>([]);
   const readerRef = useRef<BrowserQRCodeReader | null>(null);
@@ -33,6 +36,7 @@ export function Scanner({ events }: { events: { slug: string; name: string }[] }
       setBusy(true);
       const r = await scanTicket(eventSlug, code);
       setResult(r);
+      setScannedToken(r.ok ? code : null);
       if (r.ok && r.status) {
         setHistory((h) => [r as ScanResult, ...h].slice(0, 20));
       }
@@ -41,6 +45,19 @@ export function Scanner({ events }: { events: { slug: string; name: string }[] }
     },
     [busy, eventSlug],
   );
+
+  const confirmPayment = async () => {
+    if (!scannedToken || busy) return;
+    setBusy(true);
+    const r = await confirmPaymentAtDoor(scannedToken);
+    setResult(r);
+    setScannedToken(null);
+    if (r.ok && r.status) {
+      setHistory((h) => [r as ScanResult, ...h].slice(0, 20));
+    }
+    if (navigator.vibrate) navigator.vibrate(200);
+    setBusy(false);
+  };
 
   const start = async () => {
     try {
@@ -156,6 +173,18 @@ export function Scanner({ events }: { events: { slug: string; name: string }[] }
           {result.eventName && <p className="text-sm text-cream/70">{result.eventName}</p>}
           {result.message && <p className="mt-2 text-sm">{result.message}</p>}
           {result.time && <p className="mt-2 text-xs opacity-70">Hora de acceso: {result.time}</p>}
+
+          {result.status === "pendiente_pago" && scannedToken && (
+            <button
+              type="button"
+              onClick={() => void confirmPayment()}
+              disabled={busy}
+              className="font-outfit mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3.5 font-bold text-night disabled:opacity-60"
+            >
+              {busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <CreditCard size={17} aria-hidden />}
+              Confirmar pago
+            </button>
+          )}
         </div>
       )}
 

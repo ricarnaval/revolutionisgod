@@ -95,6 +95,30 @@ async function sendViaResend(to: string, subject: string, html: string): Promise
   }
 }
 
+export async function sendPaymentConfirmedEmail(
+  email: string,
+  eventName: string,
+  eventDate: string,
+  amountCents: number,
+): Promise<boolean> {
+  if (!email) return false;
+  return sendViaResend(
+    email,
+    `Pago confirmado · ${eventName}`,
+    `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0d0819;color:#fff8ee;padding:24px;border-radius:12px">
+      <p style="font-size:11px;letter-spacing:3px;color:#ffca36;font-weight:bold">REVOLUTION IS GOD</p>
+      <h1 style="font-size:22px;margin:8px 0">¡Pago confirmado!</h1>
+      <p>Ya tienes la entrada activa para <strong>${eventName}</strong>.</p>
+      <p>Fecha: ${new Date(eventDate + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}</p>
+      <div style="background:#ffca36;color:#0d0819;padding:14px 16px;border-radius:10px;margin:16px 0;font-weight:bold;text-align:center">
+        Importe recibido: ${(amountCents / 100).toFixed(2).replace(".", ",")} € (efectivo en taquilla)
+      </div>
+      <p style="font-size:12px;color:#9a8fb0;margin-top:20px">Nos vemos en la fiesta. Revolution is GOD.</p>
+    </div>`,
+  );
+}
+
 export async function sendCancellationEmail(
   email: string,
   name: string,

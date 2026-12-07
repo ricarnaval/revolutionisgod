@@ -226,6 +226,51 @@ export async function confirmPayment(reservationId: string): Promise<ActionResul
   return { ok: true };
 }
 
+export async function resendEntry(reservationId: string): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session || (session.role !== "SUPERADMIN" && session.role !== "GESTOR")) {
+    return { ok: false, error: "No tienes permisos para reenviar entradas" };
+  }
+
+  const service = getSupabaseService();
+  if (!service) return { ok: false, error: "Base de datos no conectada" };
+
+  const { data, error } = await service
+    .from("reservations")
+    .select("state, attendees(name,email), events(name,date,location,city,price_cents), tickets(token)")
+    .eq("id", reservationId)
+    .maybeSingle();
+  if (error || !data) return { ok: false, error: "Reserva no encontrada" };
+
+  const row = data as unknown as {
+    state: string;
+    attendees: { name: string; email: string } | null;
+    events: { name: string; date: string; location: string; city: string; price_cents: number } | null;
+    tickets: { token: string }[] | null;
+  };
+  if (!row.attendees || !row.events) return { ok: false, error: "Reserva incompleta" };
+  if (row.state === "cancelada") return { ok: false, error: "La reserva está cancelada: no se puede reenviar" };
+
+  const tokens = (row.tickets ?? []).map((t) => t.token);
+  if (tokens.length === 0) return { ok: false, error: "La reserva no tiene entradas" };
+
+  const { sendReservationEmail } = await import("@/lib/services");
+  const sent = await sendReservationEmail(
+    row.attendees.email,
+    row.events.name,
+    row.events.date,
+    `${row.events.location}, ${row.events.city}`,
+    tokens.map((t) => ({ token: t, name: row.attendees!.name })),
+    Number(row.events.price_cents) > 0,
+  );
+  if (!sent) {
+    return { ok: false, error: "No se pudo enviar el correo (revisa RESEND_API_KEY y los logs)" };
+  }
+
+  revalidatePath("/admin/reservas");
+  return { ok: true };
+}
+
 export async function cancelReservation(
   reservationId: string,
   notifyByEmail: boolean,

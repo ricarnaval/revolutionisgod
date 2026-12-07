@@ -7,6 +7,7 @@ import { mockEvents, formatPrice } from "@/lib/data/mock-events";
 import type { Reservation } from "@/lib/reservations/store";
 import { PayButton } from "@/components/admin/pay-button";
 import { CancelButton } from "@/components/admin/cancel-button";
+import { ResendButton } from "@/components/admin/resend-button";
 
 async function listDbReservations(
   evento?: string,
@@ -168,6 +169,7 @@ export default async function AdminReservasPage({
                         ? "Pendiente de pago"
                         : "Cancelada"}
                   </span>
+                  {r.state !== "cancelada" && <span className="mt-2 block"><ResendButton reservationId={r.id} /></span>}
                   {r.state === "pendiente_pago" && <span className="mt-2 block"><PayButton reservationId={r.id} /></span>}
                   {r.state !== "cancelada" && <span className="mt-2 block"><CancelButton reservationId={r.id} /></span>}
                 </td>
