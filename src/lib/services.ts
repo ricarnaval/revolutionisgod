@@ -1,6 +1,6 @@
 import { getSupabaseService } from "@/lib/supabase/server";
 
-const FROM = process.env.RESEND_FROM ?? "Revolution is GOD <info@revolutionisgood.es>";
+const FROM = process.env.RESEND_FROM ?? "Revolution is GOD <onboarding@resend.dev>";
 
 type TicketEmail = { token: string; name: string };
 
@@ -76,13 +76,21 @@ export async function addToWaitlist(eventId: string, email: string): Promise<boo
 
 async function sendViaResend(to: string, subject: string, html: string): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return false;
+  if (!apiKey) {
+    console.warn("[email] RESEND_API_KEY no configurada: correo no enviado");
+    return false;
+  }
   try {
     const { Resend } = await import("resend");
     const resend = new Resend(apiKey);
-    await resend.emails.send({ from: FROM, to, subject, html });
+    const { error } = await resend.emails.send({ from: FROM, to, subject, html });
+    if (error) {
+      console.error("[email] Resend rechazó el envío:", error.message, "· from:", FROM);
+      return false;
+    }
     return true;
-  } catch {
+  } catch (e) {
+    console.error("[email] Error enviando correo:", e instanceof Error ? e.message : e);
     return false;
   }
 }
