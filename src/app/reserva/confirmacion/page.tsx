@@ -128,7 +128,7 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
 
               <div className="mt-6 flex flex-wrap justify-center gap-4">
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`¡Me he apuntado a ${first.eventName}! 🎉 Lía a tus amigos y ven con nosotros: https://revolutionisgod.es${eventUrl}`)}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(`¡Me he apuntado a ${first.eventName}! 🎉 Lía a tus amigos y ven con nosotros: https://www.revolutionisgod.es${eventUrl}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-outfit inline-flex items-center gap-2 rounded-full border-2 border-gold px-6 py-3 text-sm font-bold text-gold hover:bg-gold hover:text-night"

@@ -48,7 +48,7 @@ export function Footer() {
               <Mail size={15} aria-hidden /> info@revolutionisgood.es
             </li>
             <li className="inline-flex items-center gap-2">
-              <InstagramIcon size={15} aria-hidden /> @revolutionisgod
+              <InstagramIcon size={15} aria-hidden /> @revolution_is_god
             </li>
             <li className="inline-flex items-center gap-2">
               <MapPin size={15} aria-hidden /> Madrid, España

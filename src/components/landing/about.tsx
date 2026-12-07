@@ -85,7 +85,7 @@ export function InstagramSection() {
               Síguenos en <span className="text-gold">Instagram</span>
             </h2>
             <a
-              href="https://www.instagram.com"
+              href="https://www.instagram.com/revolution_is_god"
               className="font-outfit inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2 text-sm font-semibold text-cream/80 transition-colors hover:border-gold hover:text-gold"
             >
               @revolutionisgod

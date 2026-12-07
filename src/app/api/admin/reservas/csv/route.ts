@@ -13,12 +13,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Base de datos no conectada" }, { status: 503 });
   }
 
-  const evento = new URL(request.url).searchParams.get("evento");
+  const params = new URL(request.url).searchParams;
+  const evento = params.get("evento");
+  const vista = params.get("vista");
   let query = service
     .from("reservations")
     .select("id, seats, state, created_at, attendees(name,email), events(name)")
     .order("created_at", { ascending: false });
   if (evento) query = query.eq("events.slug", evento);
+  if (vista === "canceladas") query = query.eq("state", "cancelada");
+  else query = query.neq("state", "cancelada");
 
   const { data, error } = await query;
   if (error || !data) {

@@ -1,5 +1,6 @@
 
 export const instant = false;
+import Link from "next/link";
 import { getSession } from "@/lib/auth/actions";
 import { listReservations } from "@/lib/reservations/store";
 import { getSupabaseService } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ import { ResendButton } from "@/components/admin/resend-button";
 
 async function listDbReservations(
   evento?: string,
+  soloCanceladas = false,
 ): Promise<{ reservations: Reservation[]; error?: string } | null> {
   const service = getSupabaseService();
   if (!service) return null;
@@ -19,6 +21,8 @@ async function listDbReservations(
     .select("id, seats, state, created_at, attendees(name,email), events(name,slug,price_cents)")
     .order("created_at", { ascending: false });
   if (evento) query = query.eq("events.slug", evento);
+  if (soloCanceladas) query = query.eq("state", "cancelada");
+  else query = query.neq("state", "cancelada");
   const { data, error } = await query;
   if (error || !data) {
     return { reservations: [], error: error?.message ?? "sin datos" };
@@ -56,15 +60,18 @@ async function listDbReservations(
 export default async function AdminReservasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; evento?: string }>;
+  searchParams: Promise<{ q?: string; evento?: string; vista?: string }>;
 }) {
   await getSession();
-  const { q, evento } = await searchParams;
+  const { q, evento, vista } = await searchParams;
+  const soloCanceladas = vista === "canceladas";
 
-  const dbResult = await listDbReservations(evento);
+  const dbResult = await listDbReservations(evento, soloCanceladas);
   const dbConnected = dbResult !== null;
   const dbError = dbResult?.error;
   let reservations: Reservation[] = dbResult?.reservations ?? listReservations().reverse();
+  if (soloCanceladas) reservations = reservations.filter((r) => r.state === "cancelada");
+  else reservations = reservations.filter((r) => r.state !== "cancelada");
   if (evento) reservations = reservations.filter((r) => r.eventSlug === evento);
   if (q) {
     const needle = q.toLowerCase();
@@ -79,7 +86,21 @@ export default async function AdminReservasPage({
   return (
     <div>
       <h1 className="font-outfit text-3xl font-bold text-cream">Reservas</h1>
-      <p className="mt-1 text-sm text-cream/60">
+      <div className="mt-4 flex gap-2">
+        <Link
+          href={`/admin/reservas${evento ? `?evento=${evento}` : ""}`}
+          className={`font-outfit rounded-full px-5 py-2 text-sm font-bold transition-colors ${!soloCanceladas ? "bg-gold text-night" : "border border-white/15 text-cream/70 hover:border-gold hover:text-gold"}`}
+        >
+          Activas
+        </Link>
+        <Link
+          href={`/admin/reservas?vista=canceladas${evento ? `&evento=${evento}` : ""}`}
+          className={`font-outfit rounded-full px-5 py-2 text-sm font-bold transition-colors ${soloCanceladas ? "bg-gold text-night" : "border border-white/15 text-cream/70 hover:border-gold hover:text-gold"}`}
+        >
+          Canceladas
+        </Link>
+      </div>
+      <p className="mt-3 text-sm text-cream/60">
         {reservations.length} reserva{reservations.length === 1 ? "" : "s"} � BD: {dbConnected ? "conectada" : "no conectada"}
         {dbError ? ` � Error: ${dbError}` : ""}
       </p>
@@ -121,7 +142,7 @@ export default async function AdminReservasPage({
 
       {reservations.length > 0 && (
         <a
-          href={`/api/admin/reservas/csv${evento ? `?evento=${evento}` : ""}`}
+          href={`/api/admin/reservas/csv?${[evento ? `evento=${evento}` : "", soloCanceladas ? "vista=canceladas" : ""].filter(Boolean).join("&")}`}
           className="font-outfit mt-4 inline-flex items-center gap-2 rounded-full border border-gold/60 px-5 py-2.5 text-sm font-bold text-gold hover:bg-gold hover:text-night"
         >
           Exportar a CSV
