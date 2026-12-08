@@ -121,7 +121,9 @@ export async function sendPaymentConfirmedEmail(
 
 export async function sendContactEmail(
   nombre: string,
+  apellidos: string,
   email: string,
+  telefono: string,
   mensaje: string,
 ): Promise<boolean> {
   return sendViaResend(
@@ -130,8 +132,9 @@ export async function sendContactEmail(
     `
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0d0819;color:#fff8ee;padding:24px;border-radius:12px">
       <p style="font-size:11px;letter-spacing:3px;color:#ffca36;font-weight:bold">REVOLUTION IS GOD · CONTACTO</p>
-      <p><strong>${nombre}</strong> &lt;${email}&gt;</p>
-      <p style="white-space:pre-wrap">${mensaje.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+      <p><strong>${nombre} ${apellidos}</strong></p>
+      <p>Correo: ${email} · Teléfono: ${telefono}</p>
+      <p style="white-space:pre-wrap;margin-top:12px">${mensaje.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
     </div>`,
   );
 }

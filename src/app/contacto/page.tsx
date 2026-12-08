@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from "next";
-import { Mail, MapPin, Clock } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Header } from "@/components/landing/header";
 import { Footer } from "@/components/landing/footer";
 import { ContactForm } from "@/components/landing/contact-form";
@@ -46,14 +46,6 @@ export default function ContactoPage() {
                   >
                     @revolution_is_god
                   </a>
-                </li>
-                <li className="inline-flex items-start gap-3">
-                  <MapPin size={17} className="mt-0.5 shrink-0 text-gold" aria-hidden />
-                  Madrid, España
-                </li>
-                <li className="inline-flex items-start gap-3">
-                  <Clock size={17} className="mt-0.5 shrink-0 text-gold" aria-hidden />
-                  Respondemos en 24–48 h
                 </li>
               </ul>
             </aside>

@@ -13,13 +13,23 @@ export function ContactForm() {
 
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
-      <div>
-        <label htmlFor="nombre" className={label}>Nombre</label>
-        <input id="nombre" name="nombre" required className={input} autoComplete="name" />
-      </div>
-      <div>
-        <label htmlFor="email" className={label}>Correo electrónico</label>
-        <input id="email" name="email" type="email" required className={input} autoComplete="email" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="nombre" className={label}>Nombre</label>
+          <input id="nombre" name="nombre" required className={input} autoComplete="given-name" />
+        </div>
+        <div>
+          <label htmlFor="apellidos" className={label}>Apellidos</label>
+          <input id="apellidos" name="apellidos" required className={input} autoComplete="family-name" />
+        </div>
+        <div>
+          <label htmlFor="email" className={label}>Correo electrónico</label>
+          <input id="email" name="email" type="email" required className={input} autoComplete="email" />
+        </div>
+        <div>
+          <label htmlFor="telefono" className={label}>Teléfono</label>
+          <input id="telefono" name="telefono" type="tel" required className={input} autoComplete="tel" />
+        </div>
       </div>
       <div>
         <label htmlFor="mensaje" className={label}>Mensaje</label>

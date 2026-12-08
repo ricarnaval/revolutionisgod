@@ -16,7 +16,7 @@ const AVAIL_LABELS: Record<string, string> = {
   agotado: "Agotado",
 };
 
-export function EventCard({ event }: { event: MockEvent }) {
+export function EventCard({ event, hideCategory = false }: { event: MockEvent; hideCategory?: boolean }) {
   const avail = availability(event);
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-white/10 bg-navy/40 transition-all duration-300 hover:border-violet/60 hover:shadow-[0_0_40px_-10px_rgba(136,36,220,0.5)]">
@@ -29,9 +29,11 @@ export function EventCard({ event }: { event: MockEvent }) {
             sizes="(min-width: 640px) 256px, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <span className="font-outfit absolute left-3 top-3 rounded-full bg-night/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold backdrop-blur-sm">
-            {event.category}
-          </span>
+          {!hideCategory && (
+            <span className="font-outfit absolute left-3 top-3 rounded-full bg-night/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold backdrop-blur-sm">
+              {event.category}
+            </span>
+          )}
         </div>
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-start justify-between gap-3">

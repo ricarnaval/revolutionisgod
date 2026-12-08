@@ -9,6 +9,7 @@ import { InstagramIcon } from "@/components/ui/icons";
 const NAV = [
   { href: "/", label: "Inicio" },
   { href: "/eventos", label: "Planes" },
+  { href: "/sobre-nosotros", label: "Sobre nosotros" },
   { href: "/contacto", label: "Contacto" },
 ];
 
@@ -59,18 +60,14 @@ export function Header() {
 
         <div className="hidden items-center gap-4 md:flex">
           <a
-            href="https://www.instagram.com"
+            href="https://www.instagram.com/revolution_is_god"
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label="Instagram de Revolution is GOD"
             className="text-cream/70 transition-colors hover:text-gold"
           >
             <InstagramIcon size={20} />
           </a>
-          <Link
-            href="/eventos"
-            className="font-outfit rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-night transition-transform hover:scale-105 gold-glow"
-          >
-            Reserva tu entrada
-          </Link>
         </div>
 
         <button
@@ -104,19 +101,14 @@ export function Header() {
           </ul>
           <div className="mt-4 flex items-center justify-between gap-3 px-3">
             <a
-              href="https://www.instagram.com"
+              href="https://www.instagram.com/revolution_is_god"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Instagram de Revolution is GOD"
               className="text-cream/70"
             >
               <InstagramIcon size={22} />
             </a>
-            <Link
-              href="/eventos"
-              onClick={() => setOpen(false)}
-              className="font-outfit rounded-full bg-gold px-6 py-3 text-base font-semibold text-night gold-glow"
-            >
-              Reserva tu entrada
-            </Link>
           </div>
         </nav>
       )}
