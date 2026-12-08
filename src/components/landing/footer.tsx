@@ -21,12 +21,6 @@ export function Footer() {
               Revolution <span className="text-gold">is GOD</span>
             </span>
           </div>
-          <p className="mt-4 max-w-xs text-sm text-cream/60">
-            Somos una comunidad de{" "}
-            <span className="font-semibold text-gold">jóvenes cristianos</span> con ganas de
-            revolucionar. Organizamos quedadas, fiestas, voluntariados y muchos otros planes para
-            crear nuevas amistades y disfrutar juntos. Siempre con GOD en el centro.
-          </p>
         </div>
 
         <nav aria-label="Enlaces de navegación">
