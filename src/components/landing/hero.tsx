@@ -35,7 +35,7 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.1}>
             <h1 className="font-marker text-4xl leading-tight text-cream sm:text-5xl lg:text-6xl">
-              ¿Y si dejamos de vivir la <span className="text-gold">fe</span> solos?
+              ¿Y si dejamos de vivir la <span className="text-gold">fé</span> solos?
             </h1>
           </Reveal>
           <Reveal delay={0.2}>
