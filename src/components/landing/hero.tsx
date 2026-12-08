@@ -53,10 +53,10 @@ export function Hero() {
                 Ver próximas fiestas
               </Link>
               <Link
-                href="/quienes-somos"
+                href="/contacto"
                 className="font-outfit rounded-full border-2 border-cream/30 bg-night/40 px-8 py-4 text-center text-base font-semibold text-cream backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
               >
-                Conócenos
+                Contacto
               </Link>
             </div>
           </Reveal>

@@ -9,8 +9,6 @@ import { InstagramIcon } from "@/components/ui/icons";
 const NAV = [
   { href: "/", label: "Inicio" },
   { href: "/eventos", label: "Eventos" },
-  { href: "/quienes-somos", label: "Quiénes somos" },
-  { href: "/#planes", label: "Planes" },
   { href: "/contacto", label: "Contacto" },
 ];
 
