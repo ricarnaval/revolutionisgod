@@ -33,7 +33,7 @@ const personSchema = z.object({
 });
 
 export const reservationSchema = z.object({
-  personas: z.array(personSchema).min(1, "Al menos una persona").max(6, "Máximo 6 entradas por reserva"),
+  personas: z.array(personSchema).min(1, "Al menos una persona").max(1, "Solo se puede comprar 1 entrada por persona"),
   contactoEmail: z.enum(["si", "no"], {
     message: "Indica si quieres recibir mensajes por correo electrónico",
   }),

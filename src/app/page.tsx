@@ -3,7 +3,6 @@ import { Header } from "@/components/landing/header";
 import { Hero } from "@/components/landing/hero";
 import { CountdownTicket } from "@/components/landing/countdown-ticket";
 import { UpcomingEvents } from "@/components/landing/upcoming-events";
-import { AboutSection } from "@/components/landing/about";
 import { Footer } from "@/components/landing/footer";
 import { getFeaturedEvent, getUpcomingEvents } from "@/lib/events";
 
@@ -22,7 +21,6 @@ export default function HomePage() {
         >
           <FeaturedAndUpcoming />
         </Suspense>
-        <AboutSection />
       </main>
       <Footer />
     </>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Plus, Trash2, ShieldCheck, Users, AlertTriangle } from "lucide-react";
+import { Loader2, ShieldCheck, Users, AlertTriangle } from "lucide-react";
 import { createReservation } from "@/lib/reservations/actions";
 import {
   reservationSchema,
@@ -109,27 +109,10 @@ export function ReservationForm({ slug, priceCents }: { slug: string; priceCents
               )}
             </div>
           </div>
-          {fields.length > 1 && (
-            <button
-              type="button"
-              onClick={() => remove(index)}
-              className="font-outfit mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-red-300 hover:text-red-200"
-            >
-              <Trash2 size={13} aria-hidden /> Quitar este asistente
-            </button>
-          )}
         </fieldset>
       ))}
 
-      {fields.length < 6 && (
-        <button
-          type="button"
-          onClick={() => append({} as never)}
-          className="font-outfit inline-flex items-center justify-center gap-2 rounded-full border border-gold/60 px-6 py-3 text-sm font-bold text-gold hover:bg-gold hover:text-night"
-        >
-          <Plus size={16} aria-hidden /> Añadir otro asistente
-        </button>
-      )}
+      {fields.length < 1 && null}
 
       <div className="rounded-2xl border border-white/10 bg-plum/15 p-5">
         <p className={label}>

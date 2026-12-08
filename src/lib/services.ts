@@ -119,6 +119,23 @@ export async function sendPaymentConfirmedEmail(
   );
 }
 
+export async function sendContactEmail(
+  nombre: string,
+  email: string,
+  mensaje: string,
+): Promise<boolean> {
+  return sendViaResend(
+    "info@revolutionisgod.es",
+    `Mensaje de contacto · ${nombre}`,
+    `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0d0819;color:#fff8ee;padding:24px;border-radius:12px">
+      <p style="font-size:11px;letter-spacing:3px;color:#ffca36;font-weight:bold">REVOLUTION IS GOD · CONTACTO</p>
+      <p><strong>${nombre}</strong> &lt;${email}&gt;</p>
+      <p style="white-space:pre-wrap">${mensaje.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+    </div>`,
+  );
+}
+
 export async function sendCancellationEmail(
   email: string,
   name: string,
