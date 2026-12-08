@@ -40,8 +40,11 @@ export function Hero() {
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-6 max-w-lg text-lg text-cream/85 sm:text-xl">
-              Fiestas, quedadas, nuevas amistades y experiencias diferentes.
-              <span className="font-semibold text-gold"> Siempre con Jesús en el centro.</span>
+              Somos una comunidad de{" "}
+              <span className="font-semibold text-gold">jóvenes cristianos</span> con ganas de
+              revolucionar. Organizamos quedadas, fiestas, voluntariados y muchos otros planes para
+              crear nuevas amistades y disfrutar juntos.{" "}
+              <span className="font-semibold text-gold">Siempre con GOD en el centro.</span>
             </p>
           </Reveal>
           <Reveal delay={0.3}>
