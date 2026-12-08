@@ -40,7 +40,7 @@ async function Reservar({ params }: { params: Params }) {
       <main className="flex-1 px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <Link
-            href={`/eventos/${event.slug}`}
+            href={`/planes/${event.slug}`}
             className="font-outfit inline-flex items-center gap-2 text-sm text-cream/60 hover:text-gold"
           >
             <ArrowLeft size={16} aria-hidden /> {event.name}

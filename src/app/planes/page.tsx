@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Header } from "@/components/landing/header";
@@ -53,7 +53,7 @@ async function PlanList({ searchParams }: { searchParams: SearchParams }) {
   const tab = (label: string, value: string, active: boolean) => (
     <Link
       key={value}
-      href={value === "disponibles" ? "/eventos" : `/eventos?vista=caducados`}
+      href={value === "disponibles" ? "/planes" : `/planes?vista=caducados`}
       className={`font-outfit rounded-full px-6 py-2.5 text-sm font-bold transition-colors ${
         active ? "bg-gold text-night" : "border border-white/15 text-cream/70 hover:border-gold hover:text-gold"
       }`}

@@ -106,7 +106,7 @@ async function Detail({ params }: { params: Params }) {
             </div>
 
             <h2 className="font-outfit mt-10 text-2xl font-bold text-cream">Sobre este evento</h2>
-            <p className="mt-4 leading-relaxed text-cream/80">{event.description}</p>
+            <div className="mt-4 whitespace-pre-line leading-relaxed text-cream/80">{event.description}</div>
 
             {event.programa && (
               <>
@@ -173,7 +173,7 @@ async function Detail({ params }: { params: Params }) {
               </p>
               {reservable ? (
                 <Link
-                  href={`/eventos/${event.slug}/reservar`}
+                  href={`/planes/${event.slug}/reservar`}
                   className="font-outfit mt-6 block rounded-full bg-gold py-4 text-center text-base font-bold text-night transition-transform hover:scale-[1.03] gold-glow"
                 >
                   Reservar entrada
@@ -198,7 +198,7 @@ async function Detail({ params }: { params: Params }) {
         {reservable && (
           <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-night/95 p-4 backdrop-blur md:hidden">
             <Link
-              href={`/eventos/${event.slug}/reservar`}
+              href={`/planes/${event.slug}/reservar`}
               className="font-outfit flex items-center justify-center gap-2 rounded-full bg-gold py-4 text-base font-bold text-night gold-glow"
             >
               <Ticket size={18} aria-hidden /> Reservar entrada · {formatPrice(event.priceCents)}

@@ -15,7 +15,7 @@ export function EventFilters() {
     const next = new URLSearchParams(params.toString());
     if (value && value !== "Todos") next.set(key, value);
     else next.delete(key);
-    startTransition(() => router.replace(`/eventos?${next.toString()}`, { scroll: false }));
+    startTransition(() => router.replace(`/planes?${next.toString()}`, { scroll: false }));
   };
 
   const chip = (active: boolean) =>
