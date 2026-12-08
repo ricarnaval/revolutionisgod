@@ -29,7 +29,7 @@ export function Footer() {
           </h3>
           <ul className="flex flex-col gap-2 text-sm text-cream/70">
             <li><Link href="/" className="hover:text-gold">Inicio</Link></li>
-            <li><Link href="/eventos" className="hover:text-gold">Planes</Link></li>
+            <li><Link href="/planes" className="hover:text-gold">Planes</Link></li>
             <li><Link href="/contacto" className="hover:text-gold">Contacto</Link></li>
           </ul>
         </nav>

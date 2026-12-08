@@ -115,7 +115,7 @@ export function CountdownTicket({ event }: { event: MockEvent }) {
               </div>
 
               <Link
-                href={`/eventos/${event.slug}`}
+                href={`/planes/${event.slug}`}
                 className="font-outfit mt-6 inline-block rounded-full bg-gold px-8 py-3.5 text-base font-bold text-night transition-transform hover:scale-105 gold-glow"
               >
                 Reservar mi entrada

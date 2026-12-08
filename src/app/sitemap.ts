@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const eventPages: MetadataRoute.Sitemap = events
     .filter((e) => e.status !== "cancelado")
     .map((e) => ({
-      url: `${base}/eventos/${e.slug}`,
+      url: `${base}/planes/${e.slug}`,
       changeFrequency: "daily" as const,
       priority: 0.8,
     }));

@@ -49,7 +49,7 @@ export function Hero() {
           <Reveal delay={0.3}>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Link
-                href="/eventos"
+                href="/planes"
                 className="font-outfit rounded-full bg-gold px-8 py-4 text-center text-base font-bold text-night transition-transform hover:scale-105 gold-glow"
               >
                 Ver todos los planes

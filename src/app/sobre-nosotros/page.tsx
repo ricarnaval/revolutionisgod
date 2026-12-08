@@ -130,7 +130,7 @@ export default function SobreNosotrosPage() {
               </p>
               <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
                 <Link
-                  href="/eventos"
+                  href="/planes"
                   className="font-outfit rounded-full bg-gold px-8 py-4 text-base font-bold text-night transition-transform hover:scale-105 gold-glow"
                 >
                   Ver los planes

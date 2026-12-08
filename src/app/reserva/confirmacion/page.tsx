@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CheckCircle2, Clock, Ticket, PartyPopper, Download } from "lucide-react";
@@ -30,7 +30,7 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
   ).filter((r): r is Reservation => r !== null);
 
   const first = reservations[0];
-  const eventUrl = first ? `/eventos/${first.eventSlug}` : "/eventos";
+  const eventUrl = first ? `/planes/${first.eventSlug}` : "/planes";
   const allPending = reservations.length > 0 && reservations.every((r) => r.state === "pendiente_pago");
 
   return (
@@ -161,7 +161,7 @@ async function Confirmation({ searchParams }: { searchParams: SearchParams }) {
                 No hemos encontrado esa reserva. Comprueba el enlace o vuelve a reservar.
               </p>
               <Link
-                href="/eventos"
+                href="/planes"
                 className="font-outfit mt-8 inline-block rounded-full bg-gold px-8 py-3.5 font-bold text-night gold-glow"
               >
                 Ver eventos

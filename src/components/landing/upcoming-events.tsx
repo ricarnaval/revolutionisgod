@@ -20,7 +20,7 @@ export function EventCard({ event, hideCategory = false }: { event: MockEvent; h
   const avail = availability(event);
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-white/10 bg-navy/40 transition-all duration-300 hover:border-violet/60 hover:shadow-[0_0_40px_-10px_rgba(136,36,220,0.5)]">
-      <Link href={`/eventos/${event.slug}`} className="flex flex-col sm:flex-row">
+      <Link href={`/planes/${event.slug}`} className="flex flex-col sm:flex-row">
         <div className="relative h-48 w-full sm:h-auto sm:w-56 md:w-64 shrink-0">
           <Image
             src={event.image}
@@ -90,7 +90,7 @@ export function UpcomingEvents({ events }: { events: MockEvent[] }) {
             </h2>
           </Reveal>
           <Link
-            href="/eventos"
+            href="/planes"
             className="font-outfit inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline"
           >
             Ver todos los eventos <ArrowRight size={16} aria-hidden />
