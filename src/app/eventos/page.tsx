@@ -28,9 +28,8 @@ export default function EventosPage({ searchParams }: { searchParams: SearchPara
             <h1 className="font-marker mb-3 text-4xl text-cream sm:text-5xl">
               Todos los <span className="text-gold">planes</span>
             </h1>
-            <p className="mb-8 max-w-2xl text-cream/70">
-              Fiestas, conciertos, quedadas y planes diferentes. Encuentra el tuyo y reserva tu
-              entrada.
+            <p className="mb-8 text-cream/70 md:whitespace-nowrap">
+              Fiestas, conciertos, quedadas y planes diferentes. Encuentra el tuyo y reserva tu entrada.
             </p>
             <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-white/5" />}>
               <PlanList searchParams={searchParams} />
