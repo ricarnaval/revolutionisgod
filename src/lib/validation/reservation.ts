@@ -42,7 +42,10 @@ export const reservationSchema = z.object({
   contactoEmail: z.enum(["si", "no"], {
     message: "Indica si quieres recibir mensajes por correo electrónico",
   }),
-  comunidad: z.enum(COMMUNITIES).optional(),
+  comunidad: z
+    .enum(COMMUNITIES)
+    .optional()
+    .or(z.literal("")),
   otraComunidad: z.string().trim().max(120).optional(),
   consentimientoComunidad: z.literal(true, {
     message: "Debes aceptar el consentimiento de datos para continuar",

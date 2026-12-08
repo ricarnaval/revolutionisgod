@@ -153,11 +153,12 @@ export function ReservationForm({ slug, priceCents }: { slug: string; priceCents
           <label htmlFor="comunidad" className={label}>
             Tu comunidad cristiana <span className="text-cream/50">(completamente opcional)</span>
           </label>
-          <select id="comunidad" {...register("comunidad")} className={input}>
-            {COMMUNITIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+        <select id="comunidad" {...register("comunidad")} className={input}>
+          <option value="" hidden>Elige tu comunidad</option>
+          {COMMUNITIES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
           {isOtra && (
             <div className="mt-4">
               <label htmlFor="otraComunidad" className={label}>¿A qué comunidad perteneces?</label>
