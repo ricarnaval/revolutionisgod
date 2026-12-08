@@ -7,7 +7,7 @@ import { EventCard } from "@/components/landing/upcoming-events";
 import { getPublicEvents, type EventFilters as Filters } from "@/lib/events";
 
 export const metadata: Metadata = {
-  title: "Eventos",
+  title: "Planes",
   description:
     "Descubre las fiestas, conciertos, quedadas y actividades solidarias de Revolution is GOD. Reserva tu entrada.",
 };
@@ -26,7 +26,7 @@ export default function EventosPage({ searchParams }: { searchParams: SearchPara
         <section className="px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <h1 className="font-marker mb-3 text-4xl text-cream sm:text-5xl">
-              Próximos <span className="text-gold">eventos</span>
+              Nuestros <span className="text-gold">planes</span>
             </h1>
             <p className="mb-10 max-w-2xl text-cream/70">
               Fiestas, conciertos, quedadas y planes diferentes. Encuentra el tuyo y reserva tu
@@ -65,7 +65,7 @@ async function EventList({ searchParams }: { searchParams: SearchParams }) {
         </div>
       ) : (
         <p className="font-marker mt-10 rounded-2xl border border-white/10 bg-plum/20 p-8 text-center text-2xl text-cream/80">
-          No hay eventos con esos criterios. ¡Pronto anunciaremos más! ✨
+          No hay planes con esos criterios. ¡Pronto anunciaremos más! ✨
         </p>
       )}
     </>

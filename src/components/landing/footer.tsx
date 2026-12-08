@@ -1,6 +1,6 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin } from "lucide-react";
+import { Mail } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/icons";
 
 export function Footer() {
@@ -35,7 +35,7 @@ export function Footer() {
           </h3>
           <ul className="flex flex-col gap-2 text-sm text-cream/70">
             <li><Link href="/" className="hover:text-gold">Inicio</Link></li>
-            <li><Link href="/eventos" className="hover:text-gold">Eventos</Link></li>
+            <li><Link href="/eventos" className="hover:text-gold">Planes</Link></li>
             <li><Link href="/contacto" className="hover:text-gold">Contacto</Link></li>
           </ul>
         </nav>
@@ -51,9 +51,6 @@ export function Footer() {
             <li className="inline-flex items-center gap-2">
               <InstagramIcon size={15} aria-hidden /> @revolution_is_god
             </li>
-            <li className="inline-flex items-center gap-2">
-              <MapPin size={15} aria-hidden /> Madrid, España
-            </li>
           </ul>
         </div>
 
@@ -67,10 +64,6 @@ export function Footer() {
             <li><Link href="/cookies" className="hover:text-gold">Política de cookies</Link></li>
           </ul>
         </div>
-      </div>
-
-      <div className="mx-auto mt-10 max-w-6xl border-t border-white/10 pt-6 text-center text-xs text-cream/40">
-        © 2026 Revolution is GOD. Todos los derechos reservados.
       </div>
     </footer>
   );

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -8,7 +8,7 @@ import { InstagramIcon } from "@/components/ui/icons";
 
 const NAV = [
   { href: "/", label: "Inicio" },
-  { href: "/eventos", label: "Eventos" },
+  { href: "/eventos", label: "Planes" },
   { href: "/contacto", label: "Contacto" },
 ];
 

@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import { Header } from "@/components/landing/header";
 import { Hero } from "@/components/landing/hero";
 import { CountdownTicket } from "@/components/landing/countdown-ticket";
-import { UpcomingEvents } from "@/components/landing/upcoming-events";
 import { Footer } from "@/components/landing/footer";
-import { getFeaturedEvent, getUpcomingEvents } from "@/lib/events";
+import { getFeaturedEvent } from "@/lib/events";
 
 export default function HomePage() {
   return (
@@ -19,7 +18,7 @@ export default function HomePage() {
             </div>
           }
         >
-          <FeaturedAndUpcoming />
+          <FeaturedTicket />
         </Suspense>
       </main>
       <Footer />
@@ -27,20 +26,15 @@ export default function HomePage() {
   );
 }
 
-async function FeaturedAndUpcoming() {
-  const [featured, upcoming] = await Promise.all([getFeaturedEvent(), getUpcomingEvents(4)]);
-  return (
-    <>
-      {featured ? (
-        <CountdownTicket event={featured} />
-      ) : (
-        <section className="px-4 py-16 text-center">
-          <p className="font-marker mx-auto max-w-xl rounded-2xl border border-white/10 bg-plum/20 p-8 text-2xl text-cream/80">
-            ¡Pronto anunciaremos nuestra próxima gran fiesta! ✨
-          </p>
-        </section>
-      )}
-      <UpcomingEvents events={upcoming} />
-    </>
+async function FeaturedTicket() {
+  const featured = await getFeaturedEvent();
+  return featured ? (
+    <CountdownTicket event={featured} />
+  ) : (
+    <section className="px-4 py-16 text-center">
+      <p className="font-marker mx-auto max-w-xl rounded-2xl border border-white/10 bg-plum/20 p-8 text-2xl text-cream/80">
+        ¡Pronto anunciaremos nuestra próxima gran fiesta! ✨
+      </p>
+    </section>
   );
 }
