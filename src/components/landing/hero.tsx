@@ -30,7 +30,7 @@ export function Hero() {
         <div className="max-w-2xl">
           <Reveal>
             <p className="font-outfit mb-4 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-night/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-              <Sparkles size={14} aria-hidden /> Comunidad juvenil cristiana
+              <Sparkles size={14} aria-hidden /> Comunidad de jóvenes cristiana
             </p>
           </Reveal>
           <Reveal delay={0.1}>
