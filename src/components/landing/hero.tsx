@@ -50,7 +50,7 @@ export function Hero() {
                 href="/eventos"
                 className="font-outfit rounded-full bg-gold px-8 py-4 text-center text-base font-bold text-night transition-transform hover:scale-105 gold-glow"
               >
-                Ver próximas fiestas
+                Ver todos los planes
               </Link>
               <Link
                 href="/contacto"
