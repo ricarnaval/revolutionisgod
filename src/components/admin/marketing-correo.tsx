@@ -6,16 +6,18 @@ import {
   Mail,
   Send,
   CheckCircle2,
-  AlertCircle,
   Users,
   Sparkles,
+  Upload,
+  FileSpreadsheet,
+  Trash2,
 } from "lucide-react";
 import {
-  getMarketingRecipients,
   createCampaign,
   sendCampaignEmail,
   type MarketingRecipient,
 } from "@/lib/admin/marketing-actions";
+import { listMarketingContacts, toggleContactConsent } from "@/lib/admin/contacts-actions";
 
 const input =
   "w-full rounded-xl border border-white/15 bg-night/60 px-4 py-2.5 text-sm text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none";
@@ -31,10 +33,16 @@ Síguenos en Instagram: {{instagram}}
 
 ¡Nos vemos pronto!`;
 
+type Origen = "asistentes" | "contactos";
+
 export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: string }[] }) {
+  const [origen, setOrigen] = useState<Origen>("contactos");
   const [eventSlug, setEventSlug] = useState<string>("");
   const [recipients, setRecipients] = useState<MarketingRecipient[] | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loadingList, setLoadingList] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadMsg, setUploadMsg] = useState<string | null>(null);
   const [subject, setSubject] = useState("¡Fiesta solidaria de Navidad! 🎄");
   const [body, setBody] = useState(PLANTILLA);
   const [sending, setSending] = useState(false);
@@ -47,15 +55,79 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
     ? `https://www.revolutionisgod.es/planes/${eventSlug}`
     : "https://www.revolutionisgod.es/planes";
 
-  const loadRecipients = async () => {
+  const selectedList = (recipients ?? []).filter(
+    (r) => selected.has(r.email) && (origen === "asistentes" ? true : (r as { consent?: boolean }).consent !== false),
+  );
+
+  const loadAsistentes = async () => {
     setLoadingList(true);
+    const { getMarketingRecipients } = await import("@/lib/admin/marketing-actions");
     const list = await getMarketingRecipients(eventSlug || null);
     setRecipients(list);
+    setSelected(new Set(list.map((r) => r.email)));
     setLoadingList(false);
   };
 
+  const loadContactos = async () => {
+    setLoadingList(true);
+    const res = await listMarketingContacts();
+    setRecipients(res.ok ? res.contacts : []);
+    setSelected(
+      new Set(
+        (res.ok ? res.contacts : [])
+          .filter((c) => c.consent)
+          .map((c) => c.email),
+      ),
+    );
+    setLoadingList(false);
+  };
+
+  const changeOrigen = (o: Origen) => {
+    setOrigen(o);
+    setRecipients(null);
+    setSelected(new Set());
+    setUploadMsg(null);
+    setFinished(false);
+    setProgress({ done: 0, sent: 0, already: 0, failed: 0 });
+    void (o === "asistentes" ? loadAsistentes() : loadContactos());
+  };
+
+  const onUpload = async (file: File | null) => {
+    if (!file) return;
+    setUploading(true);
+    setUploadMsg(null);
+    const fd = new FormData();
+    fd.set("file", file);
+    const res = await fetch("/api/admin/marketing/import", { method: "POST", body: fd });
+    const json = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      total?: number;
+      imported?: number;
+      duplicates?: number;
+      invalid?: number;
+    };
+    if (!res.ok || json.error) {
+      setUploadMsg(`❌ ${json.error}`);
+    } else {
+      setUploadMsg(
+        `✅ ${json.imported} contactos nuevos importados · ${json.duplicates} ya existían · ${json.invalid} inválidos ignorados (total leído: ${json.total})`,
+      );
+    }
+    setUploading(false);
+    await loadContactos();
+  };
+
+  const toggle = (email: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(email)) next.delete(email);
+      else next.add(email);
+      return next;
+    });
+
   const send = async () => {
-    if (!recipients || recipients.length === 0) return;
+    if (selectedList.length === 0) return;
     setSending(true);
     setFinished(false);
     setErrors([]);
@@ -73,13 +145,13 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
     let failed = 0;
     const errs: string[] = [];
 
-    for (let i = 0; i < recipients.length; i++) {
-      const r = await sendCampaignEmail(campaign.id, recipients[i].email, body, eventName, eventUrl);
+    for (let i = 0; i < selectedList.length; i++) {
+      const r = await sendCampaignEmail(campaign.id, selectedList[i].email, body, eventName, eventUrl);
       if (r.result === "sent") sent++;
       else if (r.result === "already") already++;
       else {
         failed++;
-        errs.push(`${recipients[i].email}: ${r.error}`);
+        errs.push(`${selectedList[i].email}: ${r.error}`);
       }
       setProgress({ done: i + 1, sent, already, failed });
     }
@@ -93,38 +165,150 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
     <div className="flex flex-col gap-6">
       <div className="rounded-2xl border border-white/10 bg-navy/40 p-6">
         <h2 className="font-outfit text-lg font-bold text-cream">1 · Destinatarios</h2>
-        <p className="mt-1 text-sm text-cream/60">
-          Solo se envía a asistentes que aceptaron recibir correos (consentimiento). Nunca a quien lo rechazó.
-        </p>
-        <div className="mt-4 flex flex-wrap items-end gap-3">
-          <div className="min-w-64 flex-1">
-            <label htmlFor="evento-camp" className={label}>Evento (opcional)</label>
-            <select
-              id="evento-camp"
-              value={eventSlug}
-              onChange={(e) => setEventSlug(e.target.value)}
-              className={input}
-            >
-              <option value="">Todos los asistentes con consentimiento</option>
-              {eventos.map((e) => (
-                <option key={e.slug} value={e.slug}>{e.name}</option>
-              ))}
-            </select>
-          </div>
+        <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => void loadRecipients()}
-            className="font-outfit inline-flex items-center gap-2 rounded-full border border-gold/60 px-5 py-2.5 text-sm font-bold text-gold hover:bg-gold hover:text-night"
+            onClick={() => changeOrigen("contactos")}
+            className={`font-outfit rounded-full px-5 py-2 text-sm font-bold ${origen === "contactos" ? "bg-gold text-night" : "border border-white/15 text-cream/70 hover:border-gold hover:text-gold"}`}
           >
-            {loadingList ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Users size={15} aria-hidden />}
-            Cargar destinatarios
+            <FileSpreadsheet size={14} className="mr-1 inline" aria-hidden /> Contactos importados
+          </button>
+          <button
+            type="button"
+            onClick={() => changeOrigen("asistentes")}
+            className={`font-outfit rounded-full px-5 py-2 text-sm font-bold ${origen === "asistentes" ? "bg-gold text-night" : "border border-white/15 text-cream/70 hover:border-gold hover:text-gold"}`}
+          >
+            <Users size={14} className="mr-1 inline" aria-hidden /> Asistentes con consentimiento
           </button>
         </div>
-        {recipients && (
-          <p className="font-outfit mt-3 text-sm text-gold">
-            {recipients.length} destinatario{recipients.length === 1 ? "" : "s"} listo
-            {recipients.length === 1 ? "" : "s"} para recibir la campaña
-          </p>
+
+        {origen === "contactos" && (
+          <div className="mt-5 rounded-xl border border-white/10 bg-plum/15 p-4">
+            <p className={label}>Importar volcado (Excel o CSV con columnas: nombre, correo, teléfono)</p>
+            <label className="font-outfit inline-flex cursor-pointer items-center gap-2 rounded-full border border-gold/60 px-5 py-2.5 text-sm font-bold text-gold hover:bg-gold hover:text-night">
+              {uploading ? (
+                <Loader2 size={15} className="animate-spin" aria-hidden />
+              ) : (
+                <Upload size={15} aria-hidden />
+              )}
+              Subir archivo
+              <input
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                className="hidden"
+                onChange={(e) => {
+                  void onUpload(e.target.files?.[0] ?? null);
+                  e.currentTarget.value = "";
+                }}
+              />
+            </label>
+            {uploadMsg && <p className="mt-3 text-sm text-cream/80">{uploadMsg}</p>}
+            <p className="mt-2 text-xs text-cream/40">
+              Puedes subir varios volcados: los correos repetidos se actualizan y no se duplican.
+            </p>
+          </div>
+        )}
+
+        {origen === "asistentes" && (
+          <div className="mt-5">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="min-w-56 flex-1">
+                <label htmlFor="evento-camp" className={label}>Evento (opcional)</label>
+                <select id="evento-camp" value={eventSlug} onChange={(e) => setEventSlug(e.target.value)} className={input}>
+                  <option value="">Todos los asistentes</option>
+                  {eventos.map((e) => (
+                    <option key={e.slug} value={e.slug}>{e.name}</option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadAsistentes()}
+                className="font-outfit inline-flex items-center gap-2 rounded-full border border-gold/60 px-5 py-2.5 text-sm font-bold text-gold hover:bg-gold hover:text-night"
+              >
+                {loadingList ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Users size={15} aria-hidden />}
+                Cargar
+              </button>
+            </div>
+          </div>
+        )}
+
+        {recipients !== null && (
+          <div className="mt-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-outfit text-sm text-gold">
+                ✅ {selectedList.length} de {recipients.length} seleccionados
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(new Set(recipients.map((r) => r.email)))}
+                  className="font-outfit rounded-full border border-white/15 px-4 py-1.5 text-xs font-semibold text-cream/70 hover:border-gold hover:text-gold"
+                >
+                  Seleccionar todos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelected(new Set())}
+                  className="font-outfit inline-flex items-center gap-1 rounded-full border border-white/15 px-4 py-1.5 text-xs font-semibold text-cream/70 hover:border-gold hover:text-gold"
+                >
+                  <Trash2 size={12} aria-hidden /> Deseleccionar
+                </button>
+              </div>
+            </div>
+            <ul className="mt-3 max-h-80 overflow-y-auto rounded-xl border border-white/10 bg-night/50 p-2">
+              {recipients.map((r) => {
+                const checked = selected.has(r.email);
+                const consent = origen === "contactos" ? (r as { consent?: boolean }).consent !== false : true;
+                return (
+                  <li key={r.email}>
+                    <label
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm ${checked ? "bg-plum/30 text-cream" : "text-cream/60 hover:bg-white/5"} ${!consent ? "opacity-40" : ""}`}
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggle(r.email)}
+                          disabled={!consent}
+                          className="h-4 w-4 accent-[#FFCA36]"
+                        />
+                        <span className="truncate">
+                          <span className="font-semibold">{r.name}</span>{" "}
+                          <span className="text-cream/50">{r.email}</span>
+                          {!consent && <span className="ml-2 text-red-300">(sin consentimiento)</span>}
+                        </span>
+                      </span>
+                      {origen === "contactos" && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            void toggleContactConsent(r.email, !consent).then(() => loadContactos());
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              void toggleContactConsent(r.email, !consent).then(() => loadContactos());
+                            }
+                          }}
+                          className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-cream/60 hover:border-gold hover:text-gold"
+                        >
+                          {consent ? "Consiente" : "Sin consent."}
+                        </span>
+                      )}
+                    </label>
+                  </li>
+                );
+              })}
+              {recipients.length === 0 && (
+                <li className="px-3 py-6 text-center text-sm text-cream/50">
+                  No hay contactos todavía. Sube un volcado de Excel arriba.
+                </li>
+              )}
+            </ul>
+          </div>
         )}
       </div>
 
@@ -155,33 +339,32 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
             <code className="text-gold">{"{{instagram}}"}</code> cuenta de Instagram
           </p>
           <p className="mt-2">
-            Cada correo se personaliza con el nombre real de cada asistente. Se envía desde
-            info@revolutionisgod.es con respuesta dirigida a info@ y pie de baja para llegar a la
-            bandeja de entrada, no a spam.
+            Cada correo se envía personalizado desde info@revolutionisgod.es, con respuesta a info@ y
+            pie de baja para llegar a la bandeja de entrada, no a spam.
           </p>
         </div>
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-navy/40 p-6">
         <h2 className="font-outfit text-lg font-bold text-cream">3 · Enviar campaña</h2>
-        {recipients === null ? (
-          <p className="mt-2 text-sm text-cream/60">Primero carga los destinatarios (paso 1).</p>
+        {selectedList.length === 0 ? (
+          <p className="mt-2 text-sm text-cream/60">Selecciona destinatarios (paso 1) para enviar.</p>
         ) : (
           <>
             <button
               type="button"
-              disabled={sending || recipients.length === 0 || subject.trim().length < 3}
+              disabled={sending || subject.trim().length < 3}
               onClick={() => void send()}
               className="font-outfit mt-3 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-bold text-night gold-glow disabled:opacity-50"
             >
               {sending ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Send size={17} aria-hidden />}
-              Enviar a {recipients.length} persona{recipients.length === 1 ? "" : "s"}
+              Enviar a {selectedList.length} persona{selectedList.length === 1 ? "" : "s"}
             </button>
 
             {(sending || progress.done > 0) && (
               <div className="mt-5">
                 <div className="flex justify-between text-sm text-cream/70">
-                  <span>{progress.done}/{recipients.length}</span>
+                  <span>{progress.done}/{selectedList.length}</span>
                   <span className="font-outfit">
                     ✅ {progress.sent} enviados · ↩️ {progress.already} repetidos · ❌ {progress.failed}
                   </span>
@@ -189,7 +372,7 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
                 <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-white/10">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-violet to-gold transition-all"
-                    style={{ width: `${Math.round((progress.done / recipients.length) * 100)}%` }}
+                    style={{ width: `${Math.round((progress.done / selectedList.length) * 100)}%` }}
                   />
                 </div>
               </div>
@@ -216,15 +399,11 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
           </>
         )}
       </div>
-    </div>
-  );
-}
 
-export function MarketingPlaceholder() {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-navy/40 p-6">
-      <p className="inline-flex items-center gap-2 text-cream/60">
-        <Mail size={16} aria-hidden /> Más herramientas en construcción
+      <p className="inline-flex items-center gap-2 text-xs text-cream/40">
+        <Mail size={13} aria-hidden />
+        Consejos anti-spam: envía por tandas, evita mayúsculas y exclamaciones excesivas en el
+        asunto, y pide a la gente que guarde info@revolutionisgod.es en sus contactos.
       </p>
     </div>
   );
