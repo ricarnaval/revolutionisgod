@@ -11,6 +11,7 @@ import {
   ScanLine,
   BarChart3,
   UserCog,
+  Megaphone,
   Settings,
 } from "lucide-react";
 import { getSession } from "@/lib/auth/actions";
@@ -27,6 +28,7 @@ const MENU = [
   { href: "/admin/escaner", label: "Escáner QR", icon: ScanLine },
   { href: "/admin/estadisticas", label: "Estadísticas", icon: BarChart3 },
   { href: "/admin/usuarios", label: "Usuarios", icon: UserCog },
+  { href: "/admin/marketing", label: "Marketing", icon: Megaphone },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ];
 
