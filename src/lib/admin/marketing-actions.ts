@@ -79,7 +79,7 @@ function renderTemplate(
           .replace(/</g, "&lt;")}</p>`,
     )
     .join("")
-    .replace(/&lt;br\/?&gt;/gi, "<br/>")
+    .replace(/&lt;\s*br\s*\/?\s*&gt;/gi, "<br/>")
     // Negritas estilo WhatsApp: *texto*
     .replace(/\*(?!\s)([^*\n]+?)\*(?!\*)/g, "<strong>$1</strong>");
 
