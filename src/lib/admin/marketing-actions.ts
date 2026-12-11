@@ -77,7 +77,8 @@ function renderTemplate(
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")}</p>`,
     )
-    .join("");
+    .join("")
+    .replace(/&lt;br\/?&gt;/gi, "<br/>");
 
   const htmlFull = `
   <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0d0819;color:#fff8ee;padding:24px;border-radius:12px">
