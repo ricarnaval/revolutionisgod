@@ -129,6 +129,7 @@ export async function sendCampaignEmail(
   template: string,
   eventName: string,
   eventUrl: string,
+  attachment?: { filename: string; content: string } | null,
 ): Promise<{ ok: boolean; result: "sent" | "already" | "failed"; error?: string }> {
   const session = await getSession();
   if (!session || (session.role !== "SUPERADMIN" && session.role !== "GESTOR")) {
@@ -173,6 +174,13 @@ export async function sendCampaignEmail(
         "List-Unsubscribe": "<mailto:info@revolutionisgod.es?subject=BAJA>",
         "X-Priority": "3",
       } as Record<string, string>,
+      ...(attachment
+        ? {
+            attachments: [
+              { filename: attachment.filename, content: attachment.content },
+            ],
+          }
+        : {}),
     });
     sendError = result.error;
   } catch (e) {

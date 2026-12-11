@@ -55,6 +55,8 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
   const [subject, setSubject] = useState("¡Fiesta solidaria de Navidad! 🎄");
+  const [attachment, setAttachment] = useState<{ filename: string; content: string } | null>(null);
+  const [attachError, setAttachError] = useState<string | null>(null);
   const [body, setBody] = useState(PLANTILLA);
   const [sending, setSending] = useState(false);
   const [progress, setProgress] = useState({ done: 0, sent: 0, already: 0, failed: 0 });
@@ -157,7 +159,7 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
     const errs: string[] = [];
 
     for (let i = 0; i < selectedList.length; i++) {
-      const r = await sendCampaignEmail(campaign.id, selectedList[i].email, subject, body, eventName, eventUrl);
+      const r = await sendCampaignEmail(campaign.id, selectedList[i].email, subject, body, eventName, eventUrl, attachment);
       if (r.result === "sent") sent++;
       else if (r.result === "already") already++;
       else {
@@ -353,6 +355,48 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
             Cada correo se envía personalizado desde info@revolutionisgod.es, con respuesta a info@ y
             pie de baja para llegar a la bandeja de entrada, no a spam.
           </p>
+        </div>
+        <div className="mt-4 rounded-xl border border-white/10 bg-plum/15 p-4">
+          <p className={label}>Adjuntar archivo (cartel, PDF, imagen…)</p>
+          <label className="font-outfit inline-flex cursor-pointer items-center gap-2 rounded-full border border-gold/60 px-5 py-2.5 text-sm font-bold text-gold hover:bg-gold hover:text-night">
+            {uploading ? null : <Upload size={15} aria-hidden />}
+            {attachment ? "Cambiar archivo" : "Subir archivo"}
+            <input
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                setAttachError(null);
+                if (!file) return;
+                if (file.size > 10 * 1024 * 1024) {
+                  setAttachError("❌ El archivo pesa más de 10 MB. Comprímelo o elige uno más ligero.");
+                  return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const dataUrl = String(reader.result);
+                  setAttachment({
+                    filename: file.name,
+                    content: dataUrl.slice(dataUrl.indexOf(",") + 1),
+                  });
+                  setAttachError(`📎 Adjunto: ${file.name} (${(file.size / 1024).toFixed(0)} KB)`);
+                };
+                reader.readAsDataURL(file);
+              }}
+            />
+          </label>
+          {attachError && <p className="mt-2 text-sm text-cream/80">{attachError}</p>}
+          {attachment && !attachError?.startsWith("❌") && (
+            <button
+              type="button"
+              onClick={() => setAttachment(null)}
+              className="font-outfit mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-red-300 hover:text-red-200"
+            >
+              <Trash2 size={12} aria-hidden /> Quitar adjunto
+            </button>
+          )}
         </div>
       </div>
 
