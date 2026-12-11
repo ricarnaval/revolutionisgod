@@ -69,19 +69,20 @@ function renderTemplate(
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.revolutionisgod.es";
   const body = replace(template);
   const html = body
+    // Los <br/> escritos por el usuario pasan a saltos de línea ANTES de escapar
+    .replace(/<\s*br\s*\/?\s*>/gi, "\n")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    // Negritas estilo WhatsApp: *texto*
+    .replace(/\*(?!\s)([^*\n]+?)\*(?!\*)/g, "<strong>$1</strong>")
     .split("\n\n")
     .map(
       (p) =>
         `<p style="margin:0 0 14px">${p
           .split("\n")
-          .join("<br/>")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")}</p>`,
+          .join("<br/>")}</p>`,
     )
-    .join("")
-    .replace(/&lt;\s*br\s*\/?\s*&gt;/gi, "<br/>")
-    // Negritas estilo WhatsApp: *texto*
-    .replace(/\*(?!\s)([^*\n]+?)\*(?!\*)/g, "<strong>$1</strong>");
+    .join("");
 
   const htmlFull = `
   <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;font-size:15px;line-height:1.7">
