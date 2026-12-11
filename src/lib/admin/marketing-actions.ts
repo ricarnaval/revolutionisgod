@@ -52,6 +52,7 @@ export async function getMarketingRecipients(
 }
 
 function renderTemplate(
+  subject: string,
   template: string,
   r: MarketingRecipient,
   eventName: string,
@@ -78,7 +79,9 @@ function renderTemplate(
           .replace(/</g, "&lt;")}</p>`,
     )
     .join("")
-    .replace(/&lt;br\/?&gt;/gi, "<br/>");
+    .replace(/&lt;br\/?&gt;/gi, "<br/>")
+    // Negritas estilo WhatsApp: *texto*
+    .replace(/\*(?!\s)([^*\n]+?)\*(?!\*)/g, "<strong>$1</strong>");
 
   const htmlFull = `
   <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;font-size:15px;line-height:1.7">
@@ -92,9 +95,9 @@ function renderTemplate(
   </div>`;
 
   return {
-    subject: replace(template.split("\n")[0] || "Novedades de Revolution is GOD"),
+    subject: replace(subject) || "Novedades de Revolution is GOD",
     html: htmlFull,
-    text: body,
+    text: body.replace(/\*(?!\s)([^*\n]+?)\*(?!\*)/g, "$1"),
   };
 }
 
@@ -121,6 +124,7 @@ export async function createCampaign(
 export async function sendCampaignEmail(
   campaignId: string,
   email: string,
+  subject: string,
   template: string,
   eventName: string,
   eventUrl: string,
@@ -155,7 +159,7 @@ export async function sendCampaignEmail(
   if (!apiKey) return { ok: false, result: "failed", error: "RESEND_API_KEY no configurada" };
   const resend = new Resend(apiKey);
 
-  const rendered = renderTemplate(template, r, eventName, eventUrl);
+  const rendered = renderTemplate(subject, template, r, eventName, eventUrl);
   let sendError;
   try {
     const result = await resend.emails.send({

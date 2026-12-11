@@ -24,15 +24,23 @@ const input =
 const label = "font-outfit mb-1.5 block text-sm font-semibold text-cream/85";
 
 const PLANTILLA = `Hola {{nombre}} 🎉
-Te escribimos desde Revolution is GOD con una gran noticia.
 
-Este 26 de diciembre celebramos nuestra Fiesta católica de Navidad solidaria:
-🎵 Conciertos y fiesta con DJ
+Te escribimos desde *Revolution is GOD* con una gran noticia.
+
+*Este 26 de diciembre celebramos nuestra Fiesta católica de Navidad solidaria* ✨
+
+🎵 *Conciertos* y *fiesta con DJ*
 🍔 Comida y bebida sin alcohol ilimitadas
-❤️ El 100% de lo recaudado para Reyes Magos de Verdad
+🎁 *Sorteos* y sorpresas
+✝️ *Conferencia* para vivir el verdadero sentido de la Navidad
+❤️ *El 100% de lo recaudado* para la asociación *Reyes Magos de Verdad*
 
-Reserva tu entrada aquí: {{enlace}}
-Síguenos en Instagram: {{instagram}}
+⚠️ IMPORTANTE: pago únicamente *en efectivo en taquilla* el mismo día del evento.
+
+🌐 Reserva tu entrada aquí: *{{enlace}}*
+📲 Síguenos en Instagram: *{{instagram}}*
+
+¡Comparte esta fiesta con tus amigos, tu grupo o tu comunidad! Cuantos más seamos, a más niños podremos ayudar. 🎄
 
 ¡Nos vemos pronto!`;
 
@@ -149,7 +157,7 @@ export function MarketingCorreo({ eventos }: { eventos: { slug: string; name: st
     const errs: string[] = [];
 
     for (let i = 0; i < selectedList.length; i++) {
-      const r = await sendCampaignEmail(campaign.id, selectedList[i].email, body, eventName, eventUrl);
+      const r = await sendCampaignEmail(campaign.id, selectedList[i].email, subject, body, eventName, eventUrl);
       if (r.result === "sent") sent++;
       else if (r.result === "already") already++;
       else {
