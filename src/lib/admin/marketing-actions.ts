@@ -160,14 +160,21 @@ export async function sendCampaignEmail(
   const resend = new Resend(apiKey);
 
   const rendered = renderTemplate(template, r, eventName, eventUrl);
-  const { error: sendError } = await resend.emails.send({
-    from: process.env.RESEND_FROM ?? "Revolution is GOD <info@revolutionisgod.es>",
-    to: email,
-    replyTo: "info@revolutionisgod.es",
-    subject: rendered.subject,
-    html: rendered.html,
-    text: rendered.text,
-  });
+  let sendError;
+  try {
+    const result = await resend.emails.send({
+      from: process.env.RESEND_FROM ?? "Revolution is GOD <info@revolutionisgod.es>",
+      to: email,
+      replyTo: "info@revolutionisgod.es",
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+    sendError = result.error;
+  } catch (e) {
+    console.error("[marketing] excepción enviando a", email.slice(0, 3) + "***:", e);
+    return { ok: false, result: "failed", error: "Error de red con Resend" };
+  }
   if (sendError) {
     return { ok: false, result: "failed", error: sendError.message ?? "Error de Resend" };
   }

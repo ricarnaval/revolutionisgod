@@ -24,9 +24,12 @@ const input =
 const label = "font-outfit mb-1.5 block text-sm font-semibold text-cream/85";
 
 const PLANTILLA = `Hola {{nombre}} 🎉
-Te escribimos desde Revolution is GOD...
+Te escribimos desde Revolution is GOD con una gran noticia.
 
-{{body}}
+Este 26 de diciembre celebramos nuestra Fiesta católica de Navidad solidaria:
+🎵 Conciertos y fiesta con DJ
+🍔 Comida y bebida sin alcohol ilimitadas
+❤️ El 100% de lo recaudado para Reyes Magos de Verdad
 
 Reserva tu entrada aquí: {{enlace}}
 Síguenos en Instagram: {{instagram}}
