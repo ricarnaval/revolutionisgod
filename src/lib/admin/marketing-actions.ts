@@ -97,7 +97,7 @@ function renderTemplate(
   return {
     subject: replace(subject) || "Novedades de Revolution is GOD",
     html: htmlFull,
-    text: body.replace(/\*(?!\s)([^*\n]+?)\*(?!\*)/g, "$1"),
+    text: body.replace(/\*(?!\s)([^*\n]+?)\*(?!\*)/g, "$1").replace(/<br\/?>/gi, "\n"),
   };
 }
 
@@ -168,10 +168,8 @@ export async function sendCampaignEmail(
       replyTo: "info@revolutionisgod.es",
       subject: rendered.subject,
       html: rendered.html,
-      text: rendered.text,
       headers: {
         "List-Unsubscribe": "<mailto:info@revolutionisgod.es?subject=BAJA>",
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         "X-Priority": "3",
       } as Record<string, string>,
     });
