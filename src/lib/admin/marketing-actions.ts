@@ -81,19 +81,14 @@ function renderTemplate(
     .replace(/&lt;br\/?&gt;/gi, "<br/>");
 
   const htmlFull = `
-  <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0d0819;color:#fff8ee;padding:24px;border-radius:12px">
-    <p style="font-size:11px;letter-spacing:3px;color:#ffca36;font-weight:bold;margin:0 0 18px">REVOLUTION IS GOD</p>
-    <div style="font-size:15px;line-height:1.6">${html}</div>
-    <div style="border-top:1px solid #333;margin-top:22px;padding-top:14px">
-      <p style="font-size:11px;color:#9a8fb0;margin:0">
-        Recibes este mensaje porque participaste en Revolution is GOD y aceptaste recibir
-        comunicaciones. Si no quieres recibir más, responde a este correo con la palabra BAJA
-        y te daremos de baja inmediatamente.
-      </p>
-      <p style="font-size:11px;color:#9a8fb0;margin:8px 0 0">
-        Revolution is GOD · ${site}
-      </p>
-    </div>
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;font-size:15px;line-height:1.7">
+    ${html}
+    <p style="font-size:11px;color:#8a8a9a;margin-top:24px">
+      Recibes este mensaje porque participaste en Revolution is GOD y aceptaste recibir
+      comunicaciones. Si no quieres recibir más, responde a este correo con la palabra BAJA y
+      daremos de baja tu dirección inmediatamente.<br/>
+      Revolution is GOD · ${site}
+    </p>
   </div>`;
 
   return {
@@ -170,6 +165,11 @@ export async function sendCampaignEmail(
       subject: rendered.subject,
       html: rendered.html,
       text: rendered.text,
+      headers: {
+        "List-Unsubscribe": "<mailto:info@revolutionisgod.es?subject=BAJA>",
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        "X-Priority": "3",
+      } as Record<string, string>,
     });
     sendError = result.error;
   } catch (e) {
