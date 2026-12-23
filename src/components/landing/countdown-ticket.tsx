@@ -45,7 +45,7 @@ export function CountdownTicket({ event }: { event: MockEvent }) {
     <section className="relative px-4 py-16 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <p className="font-marker mb-6 flex items-center gap-3 text-2xl text-gold sm:text-3xl">
-          Próximo gran evento
+          {event.status === "cancelado" ? "Evento cancelado" : "Próximo gran evento"}
           <ArrowDownRight className="animate-float-slow" size={28} aria-hidden />
         </p>
 
@@ -99,7 +99,11 @@ export function CountdownTicket({ event }: { event: MockEvent }) {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-2 border-y-2 border-dashed border-plum/20 py-5">
-                {left ? (
+                {event.status === "cancelado" ? (
+                  <span className="font-outfit inline-flex items-center gap-2 rounded-full bg-red-500 px-4 py-2 text-sm font-bold text-cream">
+                    ⚠️ Evento cancelado
+                  </span>
+                ) : left ? (
                   <>
                     <Unit value={left.d} label="Días" />
                     <span className="text-xl text-plum/30" aria-hidden>:</span>
@@ -114,12 +118,21 @@ export function CountdownTicket({ event }: { event: MockEvent }) {
                 )}
               </div>
 
-              <Link
-                href={`/planes/${event.slug}`}
-                className="font-outfit mt-6 inline-block rounded-full bg-gold px-8 py-3.5 text-base font-bold text-night transition-transform hover:scale-105 gold-glow"
-              >
-                Reservar mi entrada
-              </Link>
+              {event.status === "cancelado" ? (
+                <Link
+                  href={`/planes/${event.slug}`}
+                  className="font-outfit mt-6 inline-block rounded-full border-2 border-red-400 px-8 py-3.5 text-base font-bold text-red-600 transition-colors hover:bg-red-500 hover:text-cream"
+                >
+                  Ver información del evento cancelado
+                </Link>
+              ) : (
+                <Link
+                  href={`/planes/${event.slug}`}
+                  className="font-outfit mt-6 inline-block rounded-full bg-gold px-8 py-3.5 text-base font-bold text-night transition-transform hover:scale-105 gold-glow"
+                >
+                  Reservar mi entrada
+                </Link>
+              )}
             </div>
 
             <div className="relative min-h-[200px] md:min-h-0 md:w-[34%] md:border-l-2 md:border-dashed md:border-plum/20">
