@@ -64,7 +64,10 @@ async function Detail({ params }: { params: Params }) {
     year: "numeric",
   });
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.location} ${event.city}`)}`;
-  const availLabel = { disponible: "Disponible", pocas_plazas: "Pocas plazas", agotado: "Agotado" }[avail];
+  const availLabel =
+    event.status === "cancelado"
+      ? "Evento cancelado"
+      : { disponible: "Disponible", pocas_plazas: "Pocas plazas", agotado: "Agotado" }[avail];
 
   return (
     <>
@@ -74,9 +77,15 @@ async function Detail({ params }: { params: Params }) {
           <Image src={event.image} alt={event.name} fill priority sizes="100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-night via-night/50 to-transparent" />
           <div className="absolute bottom-6 left-0 right-0 mx-auto max-w-5xl px-4 sm:px-6">
-            <span className="font-outfit rounded-full bg-gold px-4 py-1 text-xs font-bold uppercase tracking-wider text-night">
-              {event.category}
-            </span>
+            {event.status === "cancelado" ? (
+              <span className="font-outfit inline-flex items-center gap-2 rounded-full bg-red-500 px-4 py-1 text-xs font-bold uppercase tracking-wider text-cream">
+                ⚠️ Evento cancelado
+              </span>
+            ) : (
+              <span className="font-outfit rounded-full bg-gold px-4 py-1 text-xs font-bold uppercase tracking-wider text-night">
+                {event.category}
+              </span>
+            )}
             <h1 className="font-marker mt-3 text-3xl text-cream sm:text-5xl">{event.name}</h1>
           </div>
         </section>
@@ -180,7 +189,11 @@ async function Detail({ params }: { params: Params }) {
                 </Link>
               ) : (
                 <p className="font-outfit mt-6 block rounded-full border border-white/20 py-4 text-center font-bold text-cream/50">
-                  {avail === "agotado" ? "Entradas agotadas" : "Reservas cerradas"}
+                  {event.status === "cancelado"
+                    ? "Evento cancelado"
+                    : avail === "agotado"
+                      ? "Entradas agotadas"
+                      : "Reservas cerradas"}
                 </p>
               )}
               {avail === "agotado" && event.status === "reservas_abiertas" && (

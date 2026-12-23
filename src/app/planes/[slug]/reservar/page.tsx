@@ -65,6 +65,8 @@ async function Reservar({ params }: { params: Params }) {
             <p className="font-marker mt-8 rounded-2xl border border-white/10 bg-plum/20 p-8 text-center text-2xl text-cream/80">
               {avail === "agotado"
                 ? "¡Entradas agotadas! Apúntate a la lista de espera."
+            : event.status === "cancelado"
+              ? "Este evento ha sido cancelado."
                 : "Las reservas no están abiertas todavía."}
             </p>
           )}

@@ -52,7 +52,7 @@ export const mockEvents: MockEvent[] = [
     priceCents: 2000,
     capacity: 300,
     reserved: 0,
-    status: "reservas_abiertas",
+    status: "cancelado",
     featured: true,
     image: "/images/fiestadia26.png",
     programa: [
