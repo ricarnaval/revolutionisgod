@@ -18,7 +18,7 @@ async function listDbReservations(
   if (!service) return null;
   let query = service
     .from("reservations")
-    .select("id, seats, state, created_at, attendees(name,email), events(name,slug,price_cents)")
+    .select("id, seats, state, created_at, attendees(name,email,phone), events(name,slug,price_cents)")
     .order("created_at", { ascending: false });
   if (evento) query = query.eq("events.slug", evento);
   if (soloCanceladas) query = query.eq("state", "cancelada");
@@ -32,7 +32,7 @@ async function listDbReservations(
     seats: number;
     state: string;
     created_at: string;
-    attendees: { name: string; email: string };
+    attendees: { name: string; email: string; phone: string | null };
     events: { name: string; slug: string; price_cents: number };
   }>;
   return {
@@ -48,6 +48,7 @@ async function listDbReservations(
       location: "",
       city: "",
       attendeeName: r.attendees.name,
+      phone: r.attendees.phone ?? "",
       email: r.attendees.email,
       cantidad: r.seats,
       priceCents: r.events.price_cents,
@@ -155,6 +156,7 @@ export default async function AdminReservasPage({
             <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-cream/50">
               <th className="px-5 py-4 font-semibold">N�</th>
               <th className="px-5 py-4 font-semibold">Asistente</th>
+              <th className="px-5 py-4 font-semibold">Teléfono</th>
               <th className="px-5 py-4 font-semibold">Evento</th>
               <th className="px-5 py-4 font-semibold">Entradas</th>
               <th className="px-5 py-4 font-semibold">Importe</th>
@@ -168,6 +170,9 @@ export default async function AdminReservasPage({
                 <td className="px-5 py-4">
                   <p className="font-semibold text-cream">{r.attendeeName}</p>
                   <p className="text-xs text-cream/50">{r.email}</p>
+                </td>
+                <td className="px-5 py-4 text-cream/75">
+                  {(r as { phone?: string }).phone ? (r as { phone?: string }).phone : <span className="text-cream/30">—</span>}
                 </td>
                 <td className="px-5 py-4 text-cream/75">{r.eventName}</td>
                 <td className="px-5 py-4 text-cream/75">{r.cantidad}</td>
@@ -198,7 +203,7 @@ export default async function AdminReservasPage({
             ))}
             {reservations.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-cream/50">
+                <td colSpan={7} className="px-5 py-10 text-center text-cream/50">
                   No hay reservas que coincidan.
                 </td>
               </tr>
